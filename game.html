@@ -176,13 +176,33 @@ body.modal #map { visibility: hidden; }
 .pnav .btn { padding: 8px 10px; font-size: 13px; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pnav span { font-size: 12px; font-weight: 700; color: var(--muted); }
 
-@media (max-width: 700px) {
-  #map canvas { width: 118px; height: 80px; }
-  #map { top: calc(max(10px, env(safe-area-inset-top)) + 84px); padding: 4px; }
-  #map small { display: none; }
-  .pill { font-size: 12px; padding: 5px 9px; }
-  #dlg { max-height: 80vh; }
-}
+.ico { display: none; }
+canvas#game { touch-action: none; }
+.pill, .tbtn, .btn { touch-action: manipulation; }
+body.compact .ico { display: inline; }
+body.compact .lbl { display: none; }
+body.compact #map canvas { width: 108px; height: 74px; }
+body.compact #map { padding: 4px; border-radius: 12px; }
+body.compact #map small { display: none; }
+body.compact .pill { font-size: 12px; padding: 4px 8px; gap: 5px; border-radius: 12px; }
+body.compact .tbtn { font-size: 12px; padding: 6px 9px; }
+body.compact #hud { gap: 6px; }
+body.compact #hud > div { gap: 5px; }
+body.compact #dlg { max-height: calc(100vh - 20px); }
+body.compact #pad { width: 132px; height: 132px; bottom: max(14px, env(safe-area-inset-bottom)); }
+body.compact #pad button { width: 44px; height: 44px; font-size: 17px; }
+body.compact #pad .u, body.compact #pad .d { left: 44px; }
+body.compact #pad .l, body.compact #pad .r { top: 44px; }
+body.compact.touch #ride { bottom: 160px; }
+body.land #map canvas { width: 92px; height: 63px; }
+body.land #pad { width: 114px; height: 114px; bottom: max(8px, env(safe-area-inset-bottom)); }
+body.land #pad button { width: 38px; height: 38px; }
+body.land #pad .u, body.land #pad .d { left: 38px; }
+body.land #pad .l, body.land #pad .r { top: 38px; }
+body.land.touch #ride { bottom: 8px; left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; max-width: 52vw; }
+body.land.touch #enter { bottom: 70px; }
+body.land #hud .pill { padding: 3px 7px; }
+body.land #dlg { max-height: calc(100vh - 12px); }
 @media (prefers-reduced-motion: reduce) {
   #dlg, #enter, #toast, #veil, .screen { transition: none; }
 }
@@ -193,8 +213,8 @@ body.modal #map { visibility: hidden; }
 
 <div id="hud">
   <div>
-    <span class="pill"><span data-t="explored">Explored</span> <span class="dots" id="dots"></span> <span id="count">0/5</span></span>
-    <span class="pill"><span data-t="tools">Tools</span> <span id="tools">0/17</span></span>
+    <span class="pill"><span class="lbl" data-t="explored">Explored</span><span class="ico" aria-hidden="true">🗺️</span> <span class="dots" id="dots"></span> <span id="count">0/5</span></span>
+    <span class="pill"><span class="lbl" data-t="tools">Tools</span><span class="ico" aria-hidden="true">🧰</span> <span id="tools">0/17</span></span>
     <span class="pill" title="Candies"><span aria-hidden="true">🍬</span> <span id="candy">0</span><span id="tix" hidden aria-label="Ticket">🎟️</span></span>
   </div>
   <div>
@@ -497,10 +517,18 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight;
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-  const target = vw < 700 ? 520 : 980;
+  cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+  const land = vh < 500 && vw > vh;
+  document.body.classList.toggle('compact', vw < 700 || vh < 500);
+  document.body.classList.toggle('land', land);
+  const target = land ? 760 : vw < 700 ? 520 : 980;
   zoom = Math.max(vw / target, vh / (BOUNDS.y1 - BOUNDS.y0), 0.3);
+  const hudEl = document.getElementById('hud'), mp = document.getElementById('map');
+  if (hudEl && mp) mp.style.top = (hudEl.getBoundingClientRect().bottom + 6) + 'px';
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+resize();
 
 /* language */
 let lang = (localStorage.getItem('mk_lang') || (navigator.language || 'en').slice(0, 2)) === 'ar' ? 'ar' : 'en';
@@ -517,7 +545,7 @@ function applyLang() {
 }
 $('#lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 SECTIONS.forEach(() => { const d = document.createElement('i'); d.className = 'dot'; $('#dots').appendChild(d); });
-applyLang();
+applyLang(); resize();
 
 /* sprite: the cartoon avatar from the portfolio, rounded off at the bottom and given a sticker outline */
 const spriteImg = new Image();
