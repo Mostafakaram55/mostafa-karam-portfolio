@@ -1,0 +1,11 @@
+/* Colour: text only. Surfaces stay neutral. */
+:root {
+  --clay: #c2512d;
+}
+
+/* Highlighted words in titles */
+.serif-accent { color: var(--clay); }
+
+/* Hero stats */
+.stat-box:nth-child(1) .stat-number { color: var(--accent); }
+.stat-box:nth-child(2) .stat-number { color: var(--clay); }

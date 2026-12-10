@@ -1675,15 +1675,14 @@ textarea.form-control {
 /* ============ Scroll Reveal ============ */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), border-color var(--transition-normal);
-  transition-delay: calc(var(--stagger, 0) * 50ms);
+  transform: translateY(20px) scale(0.985);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), border-color var(--transition-normal);
+  transition-delay: calc(var(--stagger, 0) * 90ms);
 }
 
 .reveal-on-scroll.revealed {
   opacity: 1;
   transform: none;
-  transition-delay: 0s;
 }
 
 /* ============ Hero Entrance ============ */
