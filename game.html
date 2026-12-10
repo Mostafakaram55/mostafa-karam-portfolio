@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#86c868">
+<title>Mostafa's Town | Play the portfolio</title>
+<meta name="description" content="A small cartoon town you can walk around to explore the portfolio of Mostafa Karam Saeed, Flutter developer in Giza, Egypt.">
+<link rel="icon" type="image/png" href="assets/images/avatar-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap">
+
+<!--
+  HOW TO EDIT (everything lives in this one file)
+  1. Text, projects, skills, links ... the DATA object near the top of the <script>.
+  2. The character ........................ SPRITE_SRC (a transparent PNG/WebP). It is flipped by direction automatically.
+  3. Colours .............................. the :root variables below and the PAL object in the script.
+  4. Where things stand ................... the BUILD / ZONES / PATHS constants (world is 1800 x 1200).
+  5. Open a section directly .............. game.html#about, #skills, #projects, #contact
+-->
+<style>
+:root {
+  --ink: #1c1a17;
+  --paper: #fff8e6;
+  --cream: #f6f4ef;
+  --accent: #2b50d6;
+  --clay: #e2603a;
+  --sun: #ffc93c;
+  --grass: #86c868;
+  --muted: #7a746b;
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--grass);
+  color: var(--ink);
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#game { position: fixed; inset: 0; display: block; touch-action: none; }
+
+/* ---------- Shared cartoon chrome ---------- */
+.pill, .tbtn, .btn, .card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.pill { border-radius: 14px; padding: 6px 11px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+.tbtn { border-radius: 12px; padding: 7px 12px; font: 700 13px/1 inherit; color: var(--ink); text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+.tbtn:active, .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 12px; padding: 9px 14px; background: var(--sun);
+  color: var(--ink); font: 700 14px/1 inherit; text-decoration: none; cursor: pointer;
+}
+.btn.alt { background: #fff; }
+.btn.go { background: var(--clay); color: #fff; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed; z-index: 5; display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
+  top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+}
+#hud > div { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; pointer-events: auto; }
+.dots { display: inline-flex; gap: 5px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; transition: background .3s, transform .3s; }
+.dot.on { background: var(--clay); transform: scale(1.15); }
+
+/* ---------- Enter prompt ---------- */
+#enter {
+  position: fixed; z-index: 6; left: 50%; bottom: max(26px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1);
+}
+#enter.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#enter .btn { font-size: 17px; padding: 12px 20px; }
+#enter kbd { color: var(--ink); font: 700 11px/1 inherit; border: 2px solid var(--ink); border-radius: 6px; padding: 2px 6px; background: #fff; }
+
+/* ---------- Dialog ---------- */
+#veil { position: fixed; inset: 0; z-index: 7; background: rgba(28,26,23,.35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+#veil.open { opacity: 1; pointer-events: auto; }
+#dlg {
+  position: fixed; z-index: 8; left: 50%; top: 50%;
+  width: min(560px, calc(100vw - 20px)); max-height: min(82vh, 640px); overflow: auto;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px 20px 18px; direction: ltr; text-align: left;
+  opacity: 0; pointer-events: none; transform: translate(-50%, -46%) scale(.96);
+  transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1);
+  -webkit-user-select: text; user-select: text;
+}
+#dlg.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+#dlg h2 { margin: 0 34px 2px 0; font-size: 22px; line-height: 1.15; font-weight: 800; }
+#dlg .tag { margin: 0 0 12px; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+#dlg p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #3d3934; font-weight: 500; }
+#dlg ul { margin: 0 0 12px; padding: 0; list-style: none; }
+#dlg li { font-size: 14px; line-height: 1.55; color: #3d3934; padding: 7px 0; border-top: 2px dashed rgba(28,26,23,.14); font-weight: 500; }
+#dlg li:first-child { border-top: 0; }
+#dlg li b { color: var(--ink); font-weight: 700; }
+#dlg .shot { display: block; width: 100%; aspect-ratio: 3 / 2; max-height: 250px; object-fit: contain; border: 3px solid var(--ink); border-radius: 12px; margin: 0 0 12px; background: #fff; }
+#dlg .shot.phone { aspect-ratio: auto; height: 300px; object-fit: contain; padding: 14px 0 0; }
+#dlg .facts { margin: 0 0 12px; }
+#dlg .facts li { display: flex; justify-content: space-between; gap: 10px; }
+#dlg .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: 3px 3px 0 var(--ink); }
+#ride { position: fixed; z-index: 6; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); }
+#ride[hidden] { display: none; }
+#ride .rbar { border-radius: 16px; padding: 8px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+#ride #rname { font-weight: 800; font-size: 14px; min-width: 120px; text-align: center; }
+#ride .btn { padding: 9px 13px; font-size: 13px; }
+.touch #ride { bottom: 190px; }
+body.riding #enter { visibility: hidden; }
+#dlg .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#dlg .stores { margin: 0 0 4px; }
+#dlg .stores li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+#dlg .stores a { color: var(--accent); font-weight: 700; text-decoration: none; margin-left: 12px; }
+#dlg .stores a:hover { text-decoration: underline; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chip { border: 2px solid var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; background: #fff; }
+.chip.got { background: var(--sun); }
+.chip.miss { opacity: .55; }
+.meta { font-size: 13px; color: var(--muted); font-weight: 600; }
+#x {
+  position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 10px; padding: 0;
+  font: 800 18px/1 inherit; display: grid; place-items: center; cursor: pointer; color: var(--ink);
+}
+
+/* ---------- Touch controls ---------- */
+#pad { position: fixed; z-index: 6; left: max(16px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 156px; height: 156px; display: none; touch-action: none; }
+.touch #pad { display: block; }
+#pad button {
+  position: absolute; width: 52px; height: 52px; border-radius: 14px; padding: 0; touch-action: none;
+  background: var(--paper); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  font: 800 20px/1 inherit; color: var(--ink);
+}
+#pad button.hold { background: var(--sun); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+#pad .u { left: 52px; top: 0; } #pad .d { left: 52px; bottom: 0; }
+#pad .l { left: 0; top: 52px; } #pad .r { right: 0; top: 52px; }
+.touch #enter { left: auto; right: max(16px, env(safe-area-inset-right)); transform: translate(0, 24px); }
+.touch #enter.show { transform: translate(0, 0); }
+.touch #enter kbd { display: none; }
+body.modal #pad, body.modal #enter { visibility: hidden; }
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed; z-index: 9; left: 50%; top: max(64px, calc(env(safe-area-inset-top) + 54px)); transform: translate(-50%, -14px);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1);
+  background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink);
+  padding: 8px 14px; font-weight: 700; font-size: 14px; text-align: center; max-width: calc(100vw - 24px);
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Start + win screens ---------- */
+.screen { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(134,200,104,.94); transition: opacity .4s; }
+.screen[hidden] { display: none; }
+.screen.out { opacity: 0; pointer-events: none; }
+.screen .card { border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); padding: 26px 24px 22px; max-width: 420px; text-align: center; }
+.screen .face { width: 108px; height: 108px; margin: -62px auto 8px; display: block; }
+.screen h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+.screen p { margin: 0 0 8px; font-size: 15px; line-height: 1.55; font-weight: 500; color: #3d3934; }
+.screen .hint { font-size: 13px; color: var(--muted); font-weight: 600; }
+.screen .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.screen .card { margin-top: 62px; }
+#win { background: rgba(28,26,23,.45); z-index: 21; }
+
+/* ---------- Minimap ---------- */
+#map { position: fixed; z-index: 5; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 46px); border-radius: 14px; padding: 6px; pointer-events: none; }
+#map canvas { display: block; width: 190px; height: 130px; border-radius: 8px; }
+#map small { display: block; margin: 4px 2px 0; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .02em; text-transform: uppercase; }
+body.modal #map { visibility: hidden; }
+.pnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 2px dashed rgba(28,26,23,.14); }
+.pnav .btn { padding: 8px 10px; font-size: 13px; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnav span { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+@media (max-width: 700px) {
+  #map canvas { width: 118px; height: 80px; }
+  #map { top: calc(max(10px, env(safe-area-inset-top)) + 84px); padding: 4px; }
+  #map small { display: none; }
+  .pill { font-size: 12px; padding: 5px 9px; }
+  #dlg { max-height: 80vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dlg, #enter, #toast, #veil, .screen { transition: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Interactive cartoon town. Use the arrow keys or WASD to walk."></canvas>
+
+<div id="hud">
+  <div>
+    <span class="pill"><span data-t="explored">Explored</span> <span class="dots" id="dots"></span> <span id="count">0/5</span></span>
+    <span class="pill"><span data-t="tools">Tools</span> <span id="tools">0/17</span></span>
+    <span class="pill" title="Candies"><span aria-hidden="true">🍬</span> <span id="candy">0</span><span id="tix" hidden aria-label="Ticket">🎟️</span></span>
+  </div>
+  <div>
+    <button class="tbtn" id="mute" type="button" aria-label="Sound" aria-pressed="false">🔊</button>
+    <button class="tbtn" id="lang" type="button" aria-label="Language">عربي</button>
+    <a class="tbtn" id="skip" href="index.html" data-t="skip">Skip game</a>
+  </div>
+</div>
+
+<div id="map" class="card" aria-hidden="true"><canvas id="mini" width="380" height="260"></canvas><small data-t="map">Town map</small></div>
+
+<div id="enter"><button class="btn go" id="enterBtn" type="button"><span id="enterLabel">Enter</span> <kbd>E</kbd></button></div>
+
+<div id="veil"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-live="polite">
+  <button class="tbtn" id="x" type="button" aria-label="Close">×</button>
+  <div id="dlgBody"></div>
+</div>
+
+<div id="pad" aria-hidden="true">
+  <button class="u" data-k="up" type="button">▲</button>
+  <button class="l" data-k="left" type="button">◀</button>
+  <button class="r" data-k="right" type="button">▶</button>
+  <button class="d" data-k="down" type="button">▼</button>
+</div>
+
+<div id="ride" hidden>
+  <div class="card rbar">
+    <button class="btn alt" data-r="-1" type="button" aria-label="Previous car">‹</button>
+    <span id="rname"></span>
+    <button class="btn alt" data-r="1" type="button" aria-label="Next car">›</button>
+    <button class="btn" id="rview" type="button" data-t="view">View project</button>
+    <button class="btn go" id="roff" type="button" data-t="off">Get off</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div class="screen" id="start">
+  <div class="card">
+    <img class="face" src="assets/images/avatar-sprite.webp" alt="">
+    <h1 data-t="title">Mostafa's Town</h1>
+    <p data-t="tagline">Walk around to explore my portfolio. I'm a Flutter developer from Giza, Egypt.</p>
+    <p class="hint" id="hint"></p>
+    <div class="row">
+      <button class="btn go" id="play" type="button" data-t="play">Play</button>
+      <a class="btn alt" href="index.html" data-t="classic">Classic view</a>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="win" hidden>
+  <div class="card">
+    <img class="face" src="assets/images/avatar-sprite.webp" alt="">
+    <h1 data-t="winTitle">Tour complete!</h1>
+    <p data-t="winBody">You visited every spot. If you liked what you saw, let's talk.</p>
+    <div class="row">
+      <a class="btn go" href="https://mail.google.com/mail/?view=cm&fs=1&to=mostafakaram345678@gmail.com" target="_blank" rel="noopener" data-t="email">Email me</a>
+      <a class="btn alt" href="index.html" data-t="classic">Classic view</a>
+      <button class="btn alt" id="again" type="button" data-t="keep">Keep exploring</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#f6f4ef;margin:0;font-family:sans-serif">This game needs JavaScript. <a href="index.html" style="margin-left:6px">Open the regular portfolio</a></p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. CONTENT  (all of it comes from the existing portfolio, edit here)
+   ===================================================================== */
+const SPRITE_SRC = 'assets/images/avatar-sprite.webp';
+
+const DATA = {
+  about: {
+    title: 'About me',
+    tag: 'Flutter developer · Giza, Egypt',
+    intro: 'Flutter developer with 2+ years at MDSoft, building and maintaining production mobile apps and web dashboards. Works in Clean Architecture, Bloc/Cubit, Firebase and CI/CD. 5 live projects on Google Play and the Apple App Store.',
+    strengths: [
+      ['Cross-platform apps', 'Mobile apps for iOS and Android in Dart and Flutter, including device hardware, the Google Maps SDK and Bluetooth thermal printers.'],
+      ['Clean Architecture and state', 'Structuring codebases around Clean Architecture, MVVM and Bloc/Cubit for testability, modularity and white-label reusability.'],
+      ['Real-time features', 'Live trip tracking via Google Maps, WebSockets live technical chat, and push notifications through Firebase Cloud Messaging (FCM).'],
+      ['CI/CD and releases', 'GitHub Actions pipelines that verify builds, version them and ship APK and AAB files.']
+    ],
+    cv: 'assets/cv/mostafa_karam_saeed_cv.pdf'
+  },
+  academy: {
+    title: 'Education & experience',
+    tag: 'Tiba Academy · MDSoft · training',
+    education: ['Bachelor of Science in Computer Science', 'Tiba Academy for Science and Technology · 2023'],
+    work: [
+      ['Flutter Developer · MDSoft', 'Sep 2024 – Present', 'Built and maintained production Flutter apps for Android and iOS published on Google Play and the Apple App Store: KORLEN with two white-label clones (HTG and Veron), Tok Tok Taxi, VA Note, Gb Ghadir and Vitamin. Configured GitHub Actions CI/CD pipelines for automated APK/AAB builds.'],
+      ['Flutter Intern · Instant Software Solutions', '2022 · 3 months', 'Developed Flutter application features and UI screens from design specifications. Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.']
+    ],
+    training: [
+      ['MASA for Training & Consulting', 'Flutter, Advanced Flutter and Networks, 30 practical hours each · Jul – Sep 2022'],
+      ['4G Academy', 'Arduino (Project Maker), grade Excellent · Feb 2021'],
+      ['TSA, Progress and Knowledge for Educational Services', 'Python & AI with Android Mobile Application · Oct – Nov 2020']
+    ]
+  },
+  skills: [
+    ['Flutter', 'Fl', 'Mobile Development'], ['Dart', 'Da', 'Programming Language'], ['SQL', 'SQL', 'Database Querying'],
+    ['RESTful APIs', 'API', 'Networking & Json'], ['WebSockets', 'WS', 'Real-time Data Stream'], ['Google Maps SDK', 'GM', 'Location & GPS'],
+    ['Bloc & Cubit', 'Bl', 'State Management'], ['Clean Architecture', 'CA', 'Design Pattern'], ['MVVM Pattern', 'VM', 'Model-View-ViewModel'],
+    ['GetIt & Injectable', 'DI', 'Dependency Injection'], ['Firebase Auth', 'Au', 'Authentication & Security'], ['Firestore', 'Fs', 'Cloud NoSQL DB'],
+    ['Firebase FCM', 'FCM', 'Push Notifications'], ['GitHub Actions', 'CI', 'CI/CD Automation'], ['Gradle & Info.plist', 'Gr', 'Build Configuration'],
+    ['Postman', 'Pm', 'API Testing'], ['Git', 'Git', 'Version Control']
+  ],
+  projects: [
+    { id: 'tok', abbr: 'TT', color: '#f0b800', name: 'Tok Tok Taxi', kind: 'Delivery & ride platform', tag: '3 apps · Android · iOS · Dashboard',
+      img: 'assets/images/toktok-mockup-00.webp',
+      desc: 'Delivery and ride-hailing platform with customer, driver and agent apps, live Google Maps tracking, an admin dashboard and Bluetooth thermal receipt printing.',
+      stack: 'Flutter · Google Maps · Receipt printing · Bloc/Cubit', dashboard: 'https://new-toktok-test.md-soft.app/',
+      stores: [['User', 'https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user', 'https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%AA%D9%83%D8%B3%D9%8A/id6749179422'],
+               ['Driver', 'https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers', 'https://apps.apple.com/om/app/id6749203906'],
+               ['Agent', 'https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent', 'https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84/id6749199890']] },
+    { id: 'va', abbr: 'VA', color: '#6a4bc9', name: 'VA Note', kind: 'Patient & clinic management', tag: 'Android · iOS · Dashboard',
+      img: 'assets/images/vanote-mockup-00.webp',
+      desc: 'Patient management and appointment scheduling for medical clinics. Visit history and health notes in Firestore, with FCM appointment reminders.',
+      stack: 'Flutter · Firestore · FCM · MVVM Clean Architecture', dashboard: 'https://www.va-note.com/clinic/',
+      stores: [['App', 'https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic', 'https://apps.apple.com/us/app/va-note/id6759074915']] },
+    { id: 'kor', abbr: 'K', color: '#d0242c', name: 'KORLEN', kind: 'E-commerce app', tag: 'Android · iOS · Dashboard',
+      img: 'assets/images/korlen-mockup-00.webp',
+      desc: 'Online store with product catalog, cart and secure checkout. HTG and Veron are white-label clones that share the same core codebase.',
+      stack: 'Flutter · Dart · Firebase · Bloc/Cubit · Clean Architecture', dashboard: 'https://korlen-test.md-soft.app/',
+      stores: [['User & Agent', 'https://play.google.com/store/apps/details?id=com.mdsoft.korlen&hl=en', 'https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505']] },
+    { id: 'gb', abbr: 'GG', color: '#b32a30', name: 'Gb Ghadir', kind: 'E-commerce with live chat', tag: 'Android',
+      img: 'assets/images/gbghadir-ss-3.png', phone: true,
+      desc: 'E-commerce app with catalog, cart and checkout, plus technical support through WhatsApp and a custom WebSocket live chat inside the app.',
+      stack: 'Flutter · WebSockets · WhatsApp · Firebase', dashboard: '',
+      stores: [['App', 'https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&hl=en', '']] },
+    { id: 'vit', abbr: 'V', color: '#e8701a', name: 'Vitamin', kind: 'Restaurant order management', tag: 'Android · iOS · Dashboard',
+      img: 'assets/images/vitamin-ss-3.png', phone: true,
+      desc: 'Customer ordering app and admin dashboard for restaurants, connected to the Speedo delivery service and the QCard payment gateway.',
+      stack: 'Flutter · Dart · REST APIs · Bloc/Cubit', dashboard: 'https://vitamin.md-iraqsoft.com/',
+      stores: [['User', 'https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&pcampaignid=web_share', 'https://apps.apple.com/us/app/vitamin/id6802745158?l=ar']] }
+  ],
+  contact: {
+    title: 'Contact',
+    tag: 'Open to full-time roles, freelance projects and technical collaboration',
+    items: [
+      ['Phone / WhatsApp', '+20 111 331 2766', 'https://wa.me/201113312766'],
+      ['Email', 'mostafakaram345678@gmail.com', 'https://mail.google.com/mail/?view=cm&fs=1&to=mostafakaram345678@gmail.com'],
+      ['Location', 'Giza, Egypt', ''],
+      ['GitHub', 'github.com/Mostafakaram55', 'https://github.com/Mostafakaram55'],
+      ['LinkedIn', 'linkedin.com/in/mostafa-karam-21abbb244', 'https://www.linkedin.com/in/mostafa-karam-21abbb244']
+    ]
+  }
+};
+
+/* UI strings (the content above stays in English, like the portfolio) */
+const STR = {
+  en: {
+    explored: 'Explored', tools: 'Tools', map: 'Town map', view: 'View project', off: 'Get off', skip: 'Skip game', enter: 'Enter', play: 'Play', classic: 'Classic view',
+    title: "Mostafa's Town", tagline: "Walk around to explore my portfolio. I'm a Flutter developer from Giza, Egypt.",
+    keys: 'Move with WASD or the arrows. Press E at a door. Collect candies to buy a train ticket.', touch: 'Move with the arrows. Tap Enter at a door. Collect candies to buy a train ticket.',
+    winTitle: 'Tour complete!', winBody: "You visited every spot. If you liked what you saw, let's talk.",
+    email: 'Email me', keep: 'Keep exploring', toolbox: 'Toolbox full!', lang: 'عربي', close: 'Close',
+    hopOn: 'Hop on', hopOff: 'Hop off',
+    names: { about: 'About', skills: 'Skills', projects: 'Projects', academy: 'Academy', contact: 'Contact' }
+  },
+  ar: {
+    explored: 'استكشفت', tools: 'الأدوات', map: 'خريطة المدينة', view: 'شوف المشروع', off: 'انزل', skip: 'تخطي اللعبة', enter: 'ادخل', play: 'العب', classic: 'العرض العادي',
+    title: 'مدينة مصطفى', tagline: 'تجوّل لتستكشف معرض أعمالي. أنا مطوّر Flutter من الجيزة، مصر.',
+    keys: 'تحرّك بـ WASD أو الأسهم. اضغط E عند الباب. اجمع الحلوى لتشتري تذكرة القطر.', touch: 'تحرّك بالأسهم، واضغط ادخل عند الباب. اجمع الحلوى لتشتري تذكرة القطر.',
+    winTitle: 'اكتملت الجولة!', winBody: 'زرت كل الأماكن. لو عجبك اللي شفته، يلا نتكلم.',
+    email: 'راسلني', keep: 'كمّل استكشاف', toolbox: 'صندوق الأدوات اكتمل!', lang: 'English', close: 'إغلاق',
+    hopOn: 'اركب', hopOff: 'انزل',
+    names: { about: 'عني', skills: 'المهارات', projects: 'المشاريع', academy: 'الأكاديمية', contact: 'التواصل' }
+  }
+};
+
+/* =====================================================================
+   2. WORLD  (positions are world pixels; the world is 1800 x 1200)
+   ===================================================================== */
+const W = 1800, H = 1200;                                   // the town itself
+const BOUNDS = { x0: -110, y0: -110, x1: 1930, y1: 1300 };  // the world, a little bigger so the rail loop has room
+const RAIL = { l: 40, r: 1780, t: 40, b: 1150, rad: 130 };  // the train loops around the whole town
+const INK = '#1c1a17';
+const PAL = { grass: '#86c868', grass2: '#93d274', tuft: '#6fb552', path: '#f4dfa6', pathEdge: '#d9b66a', water: '#8fd0f5',
+              clay: '#e2603a', blue: '#2b50d6', sun: '#ffc93c', wood: '#d9a066', woodDark: '#8a5a34', leaf: '#4caf50', leaf2: '#5cbf5f' };
+
+const BUILD = {
+  house:    { x: 200, y: 110, w: 300, h: 230 },
+  workshop: { x: 150, y: 520, w: 320, h: 210 },
+  station:  { x: 880, y: 970, w: 240, h: 120 },
+  academy:  { x: 1470, y: 540, w: 270, h: 210 },
+  mailbox:  { x: 1550, y: 360 }          // base of the post
+};
+const FOUNTAIN = { x: 1000, y: 590 };
+const START = { x: 1000, y: 700 };
+
+const ZONES = [
+  { id: 'about',    sec: 'about',    x: 350,  y: 385,  r: 72 },
+  { id: 'skills',   sec: 'skills',   x: 310,  y: 775,  r: 80 },
+  { id: 'contact',  sec: 'contact',  x: 1550, y: 430,  r: 80 },
+  { id: 'station',  sec: 'station',  x: 1000, y: 1108, r: 70 },
+  { id: 'academy',  sec: 'academy',  x: 1605, y: 795,  r: 75 },
+  { id: 'scooter',  sec: 'item',     x: 860,  y: 720,  r: 62 }
+];
+const SCOOTER_ZONE = ZONES[ZONES.length - 1];
+const ROAD_RECT = { l: 620, r: 1400, t: 470, b: 775, rad: 44 };   // ring road where the cars drive
+/* one zone per train car. Their x/y follow the cars every frame (see updateTrain). */
+const CAR_ZONES = DATA.projects.map((p, i) => ({ id: 'p-' + p.id, sec: 'projects', proj: p, idx: i, x: 0, y: 0, r: 76 }));
+CAR_ZONES.forEach(z => ZONES.push(z));
+const SECTIONS = ['about', 'skills', 'projects', 'academy', 'contact'];
+
+const PATHS = [
+  [[350, 385], [350, 470], [1550, 470], [1550, 430]],
+  [[1000, 470], [1000, 760]],
+  [[310, 730], [310, 775], [1000, 775]],
+  [[1000, 775], [1000, 1112]],
+  [[1400, 775], [1605, 775], [1605, 750]]
+];
+
+const TREES = [[620, 250], [680, 320], [1180, 230], [1250, 300], [1150, 380], [1300, 640], [780, 640], [1230, 700]];
+
+/* collision shapes: rects {x,y,w,h} and circles {x,y,r} (feet of the character) */
+const SOLID_RECTS = [
+  { x: 200, y: 200, w: 300, h: 140 },                       // house base
+  { x: 150, y: 580, w: 320, h: 150 },                       // workshop base
+  { x: 880, y: 1030, w: 240, h: 60 },                       // station base
+  { x: 1530, y: 330, w: 40, h: 30 },                        // mailbox post
+  { x: 1470, y: 610, w: 270, h: 140 },                      // academy base
+  { x: 770, y: 180, w: 260, h: 50 }                         // pond
+];
+const SOLID_CIRCLES = [{ x: FOUNTAIN.x, y: FOUNTAIN.y, r: 52 }].concat(TREES.map(t => ({ x: t[0], y: t[1], r: 16 })));
+
+/* =====================================================================
+   3. SETUP
+   ===================================================================== */
+const $ = (s) => document.querySelector(s);
+
+/* ---- sound: everything is synthesised with Web Audio, so there are no audio files ---- */
+const Sfx = (() => {
+  let ac = null, master = null, nbuf = null, muted = false;
+  try { muted = localStorage.getItem('mk_mute') === '1'; } catch (e) {}
+  function init() {
+    if (ac) return;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+      const n = Math.floor(ac.sampleRate * 0.6); nbuf = ac.createBuffer(1, n, ac.sampleRate);
+      const d = nbuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { ac = null; }
+  }
+  const ok = () => ac && !muted;
+  function tone(f, dur, type, vol, when, slide) {
+    if (!ok()) return;
+    const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol, freq, when, q) {
+    if (!ok()) return;
+    const t = ac.currentTime + (when || 0), src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = nbuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+    g.gain.setValueAtTime(Math.max(0.0002, vol), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.03);
+  }
+  const v = (x) => (x == null ? 1 : x);
+  return {
+    resume() { init(); if (ac && ac.state === 'suspended') ac.resume(); },
+    setMuted(m) { muted = m; try { localStorage.setItem('mk_mute', m ? '1' : '0'); } catch (e) {} },
+    isMuted: () => muted,
+    step() { noise(0.06, 0.16, 1400 + Math.random() * 500, 0, 0.8); tone(95, 0.06, 'triangle', 0.07); },
+    scoot() { tone(130 + Math.random() * 20, 0.09, 'sawtooth', 0.025); noise(0.08, 0.05, 900, 0, 0.6); },
+    coin(x) { tone(988, 0.09, 'square', 0.1 * v(x)); tone(1319, 0.2, 'square', 0.1 * v(x), 0.08); },
+    candy() { tone(660, 0.07, 'triangle', 0.16); tone(990, 0.12, 'triangle', 0.16, 0.06); },
+    door() { tone(170, 0.28, 'sawtooth', 0.05, 0, -60); noise(0.2, 0.05, 500, 0, 2); tone(70, 0.18, 'sine', 0.3, 0.22); },
+    doorClose() { tone(80, 0.16, 'sine', 0.25); noise(0.08, 0.08, 700, 0, 1); },
+    slide() { noise(0.28, 0.09, 1200, 0, 0.7); tone(300, 0.2, 'triangle', 0.04, 0, 200); },
+    ticket() { tone(880, 0.08, 'square', 0.09); tone(1175, 0.08, 'square', 0.09, 0.09); tone(1760, 0.18, 'square', 0.09, 0.18); },
+    whistle(x) { tone(660, 0.5, 'sine', 0.14 * v(x), 0, -40); tone(880, 0.5, 'sine', 0.1 * v(x), 0.02, -40); },
+    honk(x) { tone(330, 0.16, 'square', 0.07 * v(x)); tone(262, 0.2, 'square', 0.06 * v(x), 0.17); },
+    meow(x) { tone(820, 0.32, 'sine', 0.08 * v(x), 0, -330); noise(0.2, 0.015, 2200, 0, 3); },
+    woof(x) { tone(240, 0.12, 'sawtooth', 0.1 * v(x), 0, -110); noise(0.1, 0.06, 700, 0, 1); tone(220, 0.12, 'sawtooth', 0.08 * v(x), 0.18, -100); },
+    chirp(x) { tone(2400, 0.06, 'sine', 0.05 * v(x), 0, 500); tone(2900, 0.06, 'sine', 0.05 * v(x), 0.08, -400); },
+    hop(on) { tone(on ? 420 : 560, 0.14, 'triangle', 0.12, 0, on ? 260 : -240); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'triangle', 0.14, i * 0.12)); }
+  };
+})();
+addEventListener('pointerdown', () => Sfx.resume());
+addEventListener('keydown', () => Sfx.resume());
+const muteBtn = document.querySelector('#mute');
+function paintMute() { muteBtn.textContent = Sfx.isMuted() ? '🔇' : '🔊'; muteBtn.setAttribute('aria-pressed', String(Sfx.isMuted())); }
+muteBtn.addEventListener('click', () => { Sfx.resume(); Sfx.setMuted(!Sfx.isMuted()); paintMute(); if (!Sfx.isMuted()) Sfx.coin(); });
+paintMute();
+const cv = $('#game'), ctx = cv.getContext('2d');
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let vw = 0, vh = 0, dpr = 1, zoom = 1;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  vw = innerWidth; vh = innerHeight;
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  const target = vw < 700 ? 520 : 980;
+  zoom = Math.max(vw / target, vh / (BOUNDS.y1 - BOUNDS.y0), 0.3);
+}
+addEventListener('resize', resize); resize();
+
+/* language */
+let lang = (localStorage.getItem('mk_lang') || (navigator.language || 'en').slice(0, 2)) === 'ar' ? 'ar' : 'en';
+function applyLang() {
+  const s = STR[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { if (s[el.dataset.t]) el.textContent = s[el.dataset.t]; });
+  $('#lang').textContent = s.lang;
+  $('#x').setAttribute('aria-label', s.close);
+  $('#hint').textContent = isTouch ? s.touch : s.keys;
+  SECTIONS.forEach((k, i) => { const d = $('#dots').children[i]; if (d) d.title = s.names[k]; });
+  try { localStorage.setItem('mk_lang', lang); } catch (e) {}
+}
+$('#lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
+SECTIONS.forEach(() => { const d = document.createElement('i'); d.className = 'dot'; $('#dots').appendChild(d); });
+applyLang();
+
+/* sprite: the cartoon avatar from the portfolio, rounded off at the bottom and given a sticker outline */
+const spriteImg = new Image();
+let sprite = null;
+spriteImg.onload = () => {
+  const w = spriteImg.naturalWidth, h = spriteImg.naturalHeight, pad = 14;
+  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const ac = a.getContext('2d');
+  ac.beginPath(); ac.moveTo(0, 0); ac.lineTo(w, 0); ac.lineTo(w, h * 0.7);
+  ac.quadraticCurveTo(w, h, w / 2, h); ac.quadraticCurveTo(0, h, 0, h * 0.7); ac.closePath(); ac.clip();
+  ac.drawImage(spriteImg, 0, 0);
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+  const sc = sil.getContext('2d'); sc.drawImage(a, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = INK; sc.fillRect(0, 0, w, h);
+  const out = document.createElement('canvas'); out.width = w + pad * 2; out.height = h + pad * 2;
+  const oc = out.getContext('2d');
+  for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2; oc.drawImage(sil, pad + Math.cos(t) * 9, pad + Math.sin(t) * 9); }
+  oc.drawImage(a, pad, pad);
+  sprite = { c: out, w: out.width, h: out.height, pad };
+};
+spriteImg.src = SPRITE_SRC;
+
+/* =====================================================================
+   4. DRAWING HELPERS
+   ===================================================================== */
+function rrPath(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function paint(fill, lw) {
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.lineWidth = lw || 4; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+}
+const rect = (x, y, w, h, r, fill, lw) => { rrPath(x, y, w, h, r); paint(fill, lw); };
+const circ = (x, y, r, fill, lw) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); paint(fill, lw); };
+const poly = (pts, fill, lw) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); paint(fill, lw); };
+function text(t, x, y, size, color, align) {
+  ctx.font = '800 ' + size + 'px Figtree, system-ui, sans-serif'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color || INK; ctx.fillText(t, x, y);
+}
+function plate(t, cx, cy, fill, size, color) {
+  size = size || 15; ctx.font = '800 ' + size + 'px Figtree, system-ui, sans-serif';
+  const w = ctx.measureText(t).width + 24, h = size + 14;
+  rect(cx - w / 2, cy - h / 2, w, h, 8, fill || '#fff', 3); text(t, cx, cy + 1, size, color);
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* static decoration, seeded so it never changes */
+const rnd = mulberry(7);
+const BW = BOUNDS.x1 - BOUNDS.x0, BH = BOUNDS.y1 - BOUNDS.y0;
+const blobs = Array.from({ length: 40 }, () => ({ x: BOUNDS.x0 + rnd() * BW, y: BOUNDS.y0 + rnd() * BH, r: 50 + rnd() * 90 }));
+const flowers = Array.from({ length: 140 }, () => ({ x: BOUNDS.x0 + 30 + rnd() * (BW - 60), y: BOUNDS.y0 + 30 + rnd() * (BH - 60), c: ['#fff', '#ffe066', '#ff9bb3', '#ffffff'][Math.floor(rnd() * 4)] }));
+const tufts = Array.from({ length: 140 }, () => ({ x: BOUNDS.x0 + rnd() * BW, y: BOUNDS.y0 + rnd() * BH }));
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: BOUNDS.x0 + rnd() * BW, y: BOUNDS.y0 + 80 + rnd() * (BH - 160), s: 0.8 + rnd() * 0.9, v: 8 + rnd() * 10 }));
+
+/* =====================================================================
+   5. BUILDINGS AND PROPS
+   ===================================================================== */
+function drawHouse() {
+  const { x, y, w, h } = BUILD.house;
+  rect(x + w - 90, y + 6, 36, 70, 4, '#b84a2a');
+  rect(x, y + 70, w, h - 70, 6, '#ffe3b3');
+  rect(x, y + h - 22, w, 22, 4, '#f2c98a', 3);
+  poly([[x - 24, y + 86], [x + w / 2, y - 8], [x + w + 24, y + 86]], PAL.clay);
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 30, y + 74); ctx.lineTo(x + w / 2 - 6, y + 14); ctx.stroke();
+  [x + 38, x + w - 94].forEach(wx => { rect(wx, y + 120, 56, 56, 8, '#bfe3ff'); ctx.beginPath(); ctx.moveTo(wx + 28, y + 120); ctx.lineTo(wx + 28, y + 176); ctx.moveTo(wx, y + 148); ctx.lineTo(wx + 56, y + 148); ctx.lineWidth = 3; ctx.stroke(); });
+  rect(x + w / 2 - 30, y + h - 88, 60, 88, 26, PAL.blue); circ(x + w / 2 + 14, y + h - 40, 4, PAL.sun, 2);
+  plate('About me', x + w / 2, y + 100, '#fff', 15);
+}
+
+function drawWorkshop() {
+  const { x, y, w, h } = BUILD.workshop;
+  rect(x, y + 50, w, h - 50, 6, PAL.wood);
+  ctx.strokeStyle = 'rgba(28,26,23,.25)'; ctx.lineWidth = 3;
+  for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(x + i * w / 8, y + 56); ctx.lineTo(x + i * w / 8, y + h - 6); ctx.stroke(); }
+  poly([[x - 20, y + 66], [x + 34, y], [x + w - 34, y], [x + w + 20, y + 66]], PAL.woodDark);
+  // gear
+  const gx = x + w / 2, gy = y + 36; ctx.save(); ctx.translate(gx, gy); ctx.rotate(performance.now() / 4000);
+  for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); rect(-5, -24, 10, 12, 2, PAL.sun, 3); }
+  circ(0, 0, 17, PAL.sun, 4); circ(0, 0, 6, PAL.woodDark, 3); ctx.restore();
+  rect(x + 28, y + 100, 66, 52, 8, '#bfe3ff'); ctx.beginPath(); ctx.moveTo(x + 61, y + 100); ctx.lineTo(x + 61, y + 152); ctx.lineWidth = 3; ctx.stroke();
+  rect(x + w / 2 - 6, y + h - 96, 92, 96, 10, '#7b4a27'); ctx.beginPath(); ctx.moveTo(x + w / 2 + 40, y + h - 96); ctx.lineTo(x + w / 2 + 40, y + h); ctx.lineWidth = 3; ctx.stroke();
+  plate('Skills', x + w / 2 + 40, y + 88, '#fff', 15);
+}
+
+function drawBench() {
+  const x = 410, y = 800;
+  rect(x - 4, y - 6, 8, 26, 2, PAL.woodDark, 3); rect(x + 70, y - 6, 8, 26, 2, PAL.woodDark, 3);
+  rect(x - 12, y - 22, 102, 20, 5, '#c58b4e');
+  ctx.save(); ctx.translate(x + 20, y - 30); ctx.rotate(-0.5); rect(-4, -4, 38, 8, 4, '#c9ccd4', 3); circ(-4, 0, 9, '#c9ccd4', 3); ctx.restore();
+  rect(x + 52, y - 40, 22, 18, 4, '#e2603a', 3);
+}
+
+function drawAcademy() {
+  const { x, y, w, h } = BUILD.academy;
+  rect(x - 12, y + h - 16, w + 24, 16, 4, '#d9cdb0', 3);
+  rect(x, y + 52, w, h - 66, 4, '#f3e9d2');
+  poly([[x - 16, y + 60], [x + w / 2, y - 6], [x + w + 16, y + 60]], '#5b6bd0');
+  circ(x + w / 2, y + 36, 12, '#fff8e6', 3);
+  for (let i = 0; i < 5; i++) { const cx = x + 24 + i * (w - 48) / 4; rect(cx - 9, y + 64, 18, h - 86, 4, '#fffaf0', 3); }
+  rect(x + w / 2 - 26, y + h - 90, 52, 74, 22, '#3a4a7a', 3); circ(x + w / 2 + 12, y + h - 52, 3.5, PAL.sun, 2);
+  rect(x + w - 26, y - 46, 5, 56, 2, PAL.woodDark, 2); poly([[x + w - 21, y - 44], [x + w + 8, y - 35], [x + w - 21, y - 25]], PAL.clay, 3);
+  plate('Education', x + w / 2, y - 24, '#fff', 15);
+}
+
+function drawStation() {
+  const { x, y, w, h } = BUILD.station;
+  rect(x, y + 36, w, h - 36, 6, '#dbe7ff');
+  rect(x, y + h - 20, w, 20, 4, '#b7c8ee', 3);
+  poly([[x - 16, y + 46], [x + 24, y - 6], [x + w - 24, y - 6], [x + w + 16, y + 46]], PAL.clay);
+  rect(x + w / 2 - 28, y + h - 70, 56, 70, 22, PAL.blue); circ(x + w / 2 + 14, y + h - 34, 4, PAL.sun, 2);
+  [x + 26, x + w - 76].forEach(wx => rect(wx, y + 62, 50, 36, 6, '#bfe3ff'));
+  plate('Projects Express', x + w / 2, y + 30, '#fff', 14);
+}
+
+/* ---- the rail loop: a rounded rectangle, sampled by distance ---- */
+function makeLoop(R) {
+  const { l, r, t, b, rad } = R, q = Math.PI / 2 * rad;
+  const segs = [
+    { k: 'l', x: l + rad, y: t, dx: 1, dy: 0, len: r - l - 2 * rad },
+    { k: 'a', cx: r - rad, cy: t + rad, a0: -Math.PI / 2, len: q },
+    { k: 'l', x: r, y: t + rad, dx: 0, dy: 1, len: b - t - 2 * rad },
+    { k: 'a', cx: r - rad, cy: b - rad, a0: 0, len: q },
+    { k: 'l', x: r - rad, y: b, dx: -1, dy: 0, len: r - l - 2 * rad },
+    { k: 'a', cx: l + rad, cy: b - rad, a0: Math.PI / 2, len: q },
+    { k: 'l', x: l, y: b - rad, dx: 0, dy: -1, len: b - t - 2 * rad },
+    { k: 'a', cx: l + rad, cy: t + rad, a0: Math.PI, len: q }
+  ];
+  const total = segs.reduce((n, g) => n + g.len, 0);
+  function at(sd) {
+    sd = ((sd % total) + total) % total;
+    for (const g of segs) {
+      if (sd <= g.len) {
+        if (g.k === 'l') return { x: g.x + g.dx * sd, y: g.y + g.dy * sd };
+        const a = g.a0 + sd / rad;
+        return { x: g.cx + Math.cos(a) * rad, y: g.cy + Math.sin(a) * rad };
+      }
+      sd -= g.len;
+    }
+    return { x: l + rad, y: t };
+  }
+  const pts = [];
+  for (let sd = 0; sd < total; sd += 8) { const p = at(sd), n = at(sd + 1); pts.push({ x: p.x, y: p.y, a: Math.atan2(n.y - p.y, n.x - p.x) }); }
+  return { total, at, pts };
+}
+const TRACK = makeLoop(RAIL);
+const ROAD = makeLoop(ROAD_RECT);
+const RAILPTS = TRACK.pts;
+
+function drawTrack() {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  const stroke = (w, c, off) => {
+    ctx.beginPath();
+    RAILPTS.forEach((p, i) => { const x = p.x - Math.sin(p.a) * off, y = p.y + Math.cos(p.a) * off; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
+  };
+  stroke(58, '#a8956b', 0); stroke(50, '#d8c8a2', 0);
+  ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (let i = 0; i < RAILPTS.length; i += 3) { const p = RAILPTS[i], nx = -Math.sin(p.a) * 20, ny = Math.cos(p.a) * 20; ctx.moveTo(p.x - nx, p.y - ny); ctx.lineTo(p.x + nx, p.y + ny); }
+  ctx.stroke();
+  stroke(4, '#4b4f5b', -13); stroke(4, '#4b4f5b', 13);
+}
+
+/* ---- the train: a locomotive and one car per project ---- */
+const GAP = 12;
+const CARS = (() => {
+  const out = [{ loco: true, len: 120, off: 0 }];
+  let d = 0, prevHalf = 60;
+  DATA.projects.forEach((p, i) => { d += prevHalf + GAP + 75; out.push({ proj: p, idx: i, len: 150, off: d }); prevHalf = 75; });
+  return out;
+})();
+const QTR = Math.PI / 2 * RAIL.rad;
+const STOP_S = (RAIL.r - RAIL.l - 2 * RAIL.rad) + QTR + (RAIL.b - RAIL.t - 2 * RAIL.rad) + QTR + ((RAIL.r - RAIL.rad) - 700); // loco centre at x = 700 on the bottom straight
+const train = { s: STOP_S, speed: 0, max: 90, smoke: 0, state: 'dwell', timer: 0, go: false, left: false, run: 0 };   // parked at the station until a passenger boards
+const TICKET_PRICE = 8;
+const CENTER = { x: (RAIL.l + RAIL.r) / 2, y: (RAIL.t + RAIL.b) / 2 };
+
+function carPose(sc, len) {
+  const half = len * 0.36, f = TRACK.at(sc + half), r = TRACK.at(sc - half);
+  const x = (f.x + r.x) / 2, y = (f.y + r.y) / 2, a = Math.atan2(f.y - r.y, f.x - r.x);
+  let nx = CENTER.x - x, ny = CENTER.y - y; const n = Math.hypot(nx, ny) || 1;
+  return { x, y, a, nx: nx / n, ny: ny / n };
+}
+function updateCars() {
+  CARS.forEach(c => { c.pose = carPose(train.s - c.off, c.len); });
+  CARS.forEach(c => { if (c.proj) { const z = CAR_ZONES[c.idx]; z.x = c.pose.x + c.pose.nx * 70; z.y = c.pose.y + c.pose.ny * 70; } });
+}
+function drawTrain() {
+  CARS.forEach((c) => {
+    const pz = c.pose, L = c.len, w = 54;
+    ctx.save(); ctx.translate(pz.x, pz.y); ctx.rotate(pz.a);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; rrPath(-L / 2 + 4, -w / 2 + 8, L, w, 12); ctx.fill();
+    rect(-L / 2 - 12, -3, 16, 6, 2, '#4b4f5b', 3);
+    [-L * 0.3, L * 0.3].forEach(wx => { rect(wx - 15, -w / 2 - 5, 30, 10, 3, '#2d2f38', 3); rect(wx - 15, w / 2 - 5, 30, 10, 3, '#2d2f38', 3); });
+    if (c.loco) {
+      rect(-L / 2, -w / 2, L, w, 14, '#3a3f52');
+      rect(-L / 2 + 8, -w / 2 + 8, 36, w - 16, 6, PAL.clay, 3);
+      rect(-8, -w / 2 + 12, 40, w - 24, 8, '#4a5068', 3);
+      circ(L / 2 - 30, 0, 11, INK, 3); circ(L / 2 - 30, 0, 5, '#5a5f70', 0.1);
+      circ(L / 2 - 8, 0, 6, PAL.sun, 3);
+    } else if (ride && c.idx === ride.idx) {
+      rect(-L / 2, -w / 2, L, w, 12, c.proj.color);
+      rect(-L / 2 + 8, -w / 2 + 8, L - 16, w - 16, 7, '#f8ecd0', 3);
+      [-1, 1].forEach(sd => rect(-L / 2 + 16, sd * 15 - 5, L - 32, 10, 4, 'rgba(28,26,23,.2)', 2));
+    } else {
+      rect(-L / 2, -w / 2, L, w, 12, c.proj.color);
+      rect(-L / 2 + 10, -w / 2 + 10, L - 20, w - 20, 8, 'rgba(255,255,255,.3)', 3);
+      [-L * 0.28, L * 0.28].forEach(vx => rect(vx - 8, -6, 16, 12, 3, 'rgba(28,26,23,.35)', 2));
+    }
+    ctx.restore();
+  });
+  CARS.forEach((c) => {
+    if (!c.proj) return;
+    const pz = c.pose;
+    if (!(ride && c.idx === ride.idx)) text(c.proj.abbr, pz.x, pz.y + 1, c.proj.abbr.length > 1 ? 20 : 24, '#fff');
+    plate(c.proj.name, pz.x - pz.nx * 50, pz.y - pz.ny * 50, '#fff', 12);
+  });
+}
+
+function drawMailbox() {
+  const { x, y } = BUILD.mailbox, bob = Math.sin(performance.now() / 380) * 4;
+  rect(x - 7, y - 80, 14, 82, 3, PAL.woodDark, 3);
+  rect(x - 44, y - 140, 88, 66, 20, PAL.blue); rect(x - 44, y - 140, 88, 66, 20, null, 4);
+  ctx.beginPath(); ctx.moveTo(x - 26, y - 110); ctx.lineTo(x + 26, y - 110); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  rect(x + 40, y - 150, 8, 56, 3, PAL.woodDark, 3); poly([[x + 48, y - 150], [x + 80, y - 140], [x + 48, y - 128]], PAL.clay, 3);
+  rect(x - 22, y - 188 + bob, 44, 30, 5, '#fff', 3); ctx.beginPath(); ctx.moveTo(x - 22, y - 188 + bob); ctx.lineTo(x, y - 170 + bob); ctx.lineTo(x + 22, y - 188 + bob); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  plate('Contact', x, y + 22, '#fff', 15);
+}
+
+function drawFountain() {
+  const { x, y } = FOUNTAIN, t = performance.now() / 600;
+  ctx.beginPath(); ctx.ellipse(x, y + 8, 76, 48, 0, 0, Math.PI * 2); paint('#e8e2d4', 4);
+  ctx.beginPath(); ctx.ellipse(x, y + 4, 62, 36, 0, 0, Math.PI * 2); paint(PAL.water, 3);
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 2; i++) { const k = (t + i * 0.5) % 1; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(x, y + 4, 12 + k * 40, 6 + k * 22, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  rect(x - 9, y - 30, 18, 36, 5, '#e8e2d4', 3); circ(x, y - 34, 11, PAL.water, 3);
+}
+
+function drawTree(x, y, big) {
+  const s = big ? 1.25 : 1, sway = reduceMotion ? 0 : Math.sin(performance.now() / 900 + x) * 1.5;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(0, 2, 26, 8, 0, 0, 7); ctx.fill();
+  rect(-7, -30, 14, 32, 3, PAL.woodDark, 3);
+  circ(-20 + sway, -48, 22, PAL.leaf, 4); circ(20 + sway, -48, 22, PAL.leaf, 4); circ(sway, -66, 28, PAL.leaf2, 4);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(-8 + sway, -74, 8, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawSign() {
+  const x = 1085, y = 712;
+  rect(x - 4, y - 44, 8, 46, 2, PAL.woodDark, 3);
+  rect(x - 44, y - 78, 88, 40, 8, PAL.wood, 3);
+  text(isTouch ? '▲ ◀ ▶ ▼' : 'WASD', x, y - 57, 14, INK);
+}
+
+function drawPond() {
+  ctx.beginPath(); ctx.ellipse(900, 205, 150, 58, 0, 0, Math.PI * 2); paint(PAL.water, 4);
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(900, 205, 90, 32, 0, 0.2, 2.4); ctx.stroke();
+  [[850, 200], [930, 215], [905, 190]].forEach(p => { ctx.beginPath(); ctx.ellipse(p[0], p[1], 14, 7, 0, 0, 7); paint('#5cbf5f', 2); });
+}
+
+/* =====================================================================
+   6. STATE
+   ===================================================================== */
+const P = { x: START.x, y: START.y, vx: 0, vy: 0, face: 1, t: 0, moving: false, jump: 0, jumpT: 1 };
+const cam = { x: 0, y: 0 };
+const keys = {};
+const visited = {};
+const coins = DATA.skills.map((s, i) => ({ s, x: 150 + (i % 6) * 90, y: 850 + Math.floor(i / 6) * 85, got: false, t: Math.random() * 6 }));
+const CANDY_COLORS = ['#ff6fa5', '#7ad9b5', '#ffa24a', '#a98bff', '#5ec8ff'];
+const candies = (() => {
+  const r = mulberry(21), out = [];
+  for (let guard = 0; out.length < 36 && guard < 3000; guard++) {
+    const x = 110 + r() * 1600, y = 110 + r() * 980;
+    if (blocked(x, y) || blocked(x + 22, y) || blocked(x - 22, y)) continue;
+    if (ZONES.some(z => Math.hypot(x - z.x, y - z.y) < 95)) continue;
+    if (coins.some(c => Math.hypot(x - c.x, y - c.y) < 55)) continue;
+    if (out.some(c => Math.hypot(x - c.x, y - c.y) < 75)) continue;
+    out.push({ x, y, c: CANDY_COLORS[out.length % CANDY_COLORS.length], t: r() * 6, got: false, back: 0 });
+  }
+  return out;
+})();
+let candy = 0, ticket = false, ride = null, stRefresh = 0, onScooter = false, stepT = 0;
+let collected = 0, active = null, openZone = null, started = false, won = false, paused = false;
+const particles = [];
+
+/* =====================================================================
+   7. HUD, DIALOGS, TOASTS
+   ===================================================================== */
+let toastTimer = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2000); }
+function updateHud() {
+  const n = SECTIONS.filter(k => visited[k]).length;
+  SECTIONS.forEach((k, i) => $('#dots').children[i].classList.toggle('on', !!visited[k]));
+  $('#count').textContent = n + '/' + SECTIONS.length;
+  $('#tools').textContent = collected + '/' + coins.length;
+  $('#candy').textContent = candy; $('#tix').hidden = !ticket;
+  return n;
+}
+const link = (href, label, cls) => `<a class="btn ${cls || ''}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+function build(z) {
+  if (z.id === 'about') {
+    const d = DATA.about;
+    return `<h2>${d.title}</h2><p class="tag">${d.tag}</p><p>${d.intro}</p>
+      <ul>${d.strengths.map(s => `<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ul>
+      <div class="actions"><a class="btn" href="${d.cv}" download="Mostafa_Karam_Saeed_CV.pdf">Download CV</a></div>`;
+  }
+  if (z.id === 'academy') {
+    const d = DATA.academy;
+    return `<h2>${d.title}</h2><p class="tag">${d.tag}</p>
+      <ul><li><b>${d.education[0]}</b><br><span class="meta">${d.education[1]}</span></li></ul>
+      <ul>${d.work.map(w => `<li><b>${w[0]}</b> <span class="meta">· ${w[1]}</span><br>${w[2]}</li>`).join('')}</ul>
+      <p class="tag" style="margin-top:6px">Training and certificates</p>
+      <ul>${d.training.map(t => `<li><b>${t[0]}</b><br><span class="meta">${t[1]}</span></li>`).join('')}</ul>`;
+  }
+  if (z.id === 'skills') {
+    return `<h2>Skills &amp; capabilities</h2><p class="tag">Technologies and tools by area. Collect the badges around the workshop.</p>
+      <div class="chips">${coins.map(c => `<span class="chip ${c.got ? 'got' : 'miss'}" title="${c.s[2]}">${c.got ? '★ ' : ''}${c.s[0]}</span>`).join('')}</div>
+      <p class="meta">${collected}/${coins.length} badges collected</p>`;
+  }
+  if (z.id === 'station') {
+    return `<h2>Projects Express</h2><p class="tag">Station · ticket office</p>
+      <p>The train waits here until you ride it. Buy a ticket, board, and it carries you around the town while you browse every project, one car at a time. A ticket costs ${TICKET_PRICE} candies, so collect candies around town first.</p>
+      <ul class="facts"><li><span class="meta">Candies</span><b id="st-candy"></b></li><li><span class="meta">Ticket</span><b id="st-ticket"></b></li><li><span class="meta">Train</span><b id="st-train"></b></li></ul>
+      <div class="actions"><button class="btn" id="st-buy" data-act="buy" type="button">Buy ticket (${TICKET_PRICE} 🍬)</button><button class="btn go" id="st-board" data-act="board" type="button">Board the train</button></div>`;
+  }
+  if (z.id === 'contact') {
+    const d = DATA.contact;
+    return `<h2>${d.title}</h2><p class="tag">${d.tag}</p>
+      <ul>${d.items.map(i => `<li><b>${i[0]}</b><br>${i[2] ? `<a href="${i[2]}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none">${i[1]}</a>` : i[1]}</li>`).join('')}</ul>
+      <div class="actions">${link(d.items[1][2], 'Email me', 'go')}${link(d.items[0][2], 'WhatsApp', 'alt')}</div>`;
+  }
+  const p = z.proj;
+  return `<img class="shot${p.phone ? ' phone' : ''}" style="background:color-mix(in srgb, ${p.color} 18%, #fff)" src="${p.img}" alt="${p.name} screens" loading="lazy">
+    <h2>${p.name}</h2><p class="tag">${p.kind} · ${p.tag}</p><p>${p.desc}</p><p class="meta">${p.stack}</p>
+    <ul class="stores">${p.stores.map(s => `<li><span class="meta">${s[0]}</span><span>${s[1] ? `<a href="${s[1]}" target="_blank" rel="noopener">Google Play</a>` : ''}${s[2] ? `<a href="${s[2]}" target="_blank" rel="noopener">App Store</a>` : ''}</span></li>`).join('')}</ul>
+    ${p.dashboard ? `<div class="actions">${link(p.dashboard, 'Live dashboard', 'alt')}</div>` : ''}
+    <div class="pnav"><button class="btn alt" data-nav="-1" type="button">‹ ${DATA.projects[(z.idx + DATA.projects.length - 1) % DATA.projects.length].name}</button><span>${z.idx + 1}/${DATA.projects.length}</span><button class="btn alt" data-nav="1" type="button">${DATA.projects[(z.idx + 1) % DATA.projects.length].name} ›</button></div>`;
+}
+function openDialog(z) {
+  openZone = z; paused = true; Object.keys(keys).forEach(k => keys[k] = false);
+  $('#dlgBody').innerHTML = build(z);
+  $('#dlg').scrollTop = 0;
+  $('#dlg').classList.add('open'); $('#veil').classList.add('open'); document.body.classList.add('modal');
+  $('#enter').classList.remove('show');
+  if (z.proj) Sfx.slide(); else Sfx.door();
+  if (z.id === 'station') refreshStation();
+  if (SECTIONS.includes(z.sec) && !visited[z.sec]) { visited[z.sec] = true; const n = updateHud(); if (n === SECTIONS.length && !won) setTimeout(win, 900); }
+}
+function closeDialog() {
+  if (openZone) Sfx.doorClose();
+  openZone = null; paused = false;
+  $('#dlg').classList.remove('open'); $('#veil').classList.remove('open'); document.body.classList.remove('modal');
+}
+function win() {
+  won = true; paused = true; confetti(160); Sfx.win();
+  $('#win').hidden = false; $('#win').classList.remove('out');
+}
+$('#again').addEventListener('click', () => { $('#win').hidden = true; paused = false; });
+/* hop from car to car without leaving the dialog */
+function freeSpot(x, y) {
+  for (let r = 0; r <= 80; r += 16) for (let a = 0; a < 8; a++) { const nx = x + Math.cos(a * 0.785) * r, ny = y + Math.sin(a * 0.785) * r; if (!blocked(nx, ny)) return { x: nx, y: ny }; }
+  return { x, y };
+}
+function goCar(d) {
+  if (!openZone || !openZone.proj) return;
+  const n = CAR_ZONES.length, z = CAR_ZONES[(openZone.idx + d + n) % n];
+  if (ride) { ride.idx = z.idx; active = null; }
+  else { const f = freeSpot(z.x, z.y); P.x = f.x; P.y = f.y; active = z; }
+  P.jumpT = 0; openZone = z; if (ride) rideBar();
+  $('#dlgBody').innerHTML = build(z); $('#dlg').scrollTop = 0;
+}
+$('#dlgBody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-nav]'); if (b) { goCar(+b.dataset.nav); return; }
+  const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
+  if (a.dataset.act === 'buy' && !ticket && candy >= TICKET_PRICE) { candy -= TICKET_PRICE; ticket = true; Sfx.ticket(); toast('🎟️ Ticket bought. Now board the train.'); updateHud(); refreshStation(); }
+  if (a.dataset.act === 'board') board();
+});
+
+/* ---- station: buy a ticket, board only while the train is stopped here ---- */
+function refreshStation() {
+  if (!openZone || openZone.id !== 'station') return;
+  const at = train.state === 'dwell';
+  const set = (id, v) => { const el = $(id); if (el && el.textContent !== v) el.textContent = v; };
+  set('#st-candy', candy + ' / ' + TICKET_PRICE);
+  set('#st-ticket', ticket ? 'ready' : 'none');
+  set('#st-train', at ? 'waiting at the station' : 'out on the loop');
+  const buy = $('#st-buy'), brd = $('#st-board');
+  if (buy) buy.disabled = ticket || candy < TICKET_PRICE;
+  if (brd) brd.disabled = !(ticket && at);
+}
+function board() {
+  if (!ticket || train.state !== 'dwell' || ride) return;
+  if (onScooter) dismount();
+  ticket = false; ride = { idx: 0 }; closeDialog(); active = null; updateHud();
+  train.go = true; train.timer = 2; P.jumpT = 0;   // doors close, then the train pulls out with you on it
+  document.body.classList.add('riding'); $('#ride').hidden = false; rideBar();
+  toast('All aboard! The train is pulling out. Use ◀ ▶ to move between cars.');
+}
+function getOff() {
+  if (!ride) return;
+  if (train.state !== 'dwell') { toast('Doors open when the train reaches the station.'); return; }
+  ride = null; closeDialog();
+  const f = freeSpot(1000, 1108); P.x = f.x; P.y = f.y; P.jumpT = 0;
+  document.body.classList.remove('riding'); $('#ride').hidden = true;
+}
+function rideTo(i) { const n = CAR_ZONES.length; ride.idx = ((i % n) + n) % n; P.jumpT = 0; rideBar(); }
+function rideBar() {
+  if (!ride) return;
+  const p = DATA.projects[ride.idx], at = train.state === 'dwell';
+  $('#rname').textContent = p.name + '  ' + (ride.idx + 1) + '/' + DATA.projects.length;
+  $('#roff').style.opacity = at ? 1 : .55;
+}
+document.querySelectorAll('#ride [data-r]').forEach(b => b.addEventListener('click', () => { if (ride) rideTo(ride.idx + (+b.dataset.r)); }));
+$('#rview').addEventListener('click', () => { if (ride && !openZone) openDialog(CAR_ZONES[ride.idx]); });
+$('#roff').addEventListener('click', getOff);
+$('#x').addEventListener('click', closeDialog);
+$('#veil').addEventListener('click', closeDialog);
+$('#enterBtn').addEventListener('click', () => interact());
+
+/* =====================================================================
+   8. INPUT
+   ===================================================================== */
+const MAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && openZone) { closeDialog(); return; }
+  if (openZone && openZone.proj && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); goCar(e.code === 'ArrowLeft' ? -1 : 1); return; }
+  if (ride && started && !openZone) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); if (!e.repeat) rideTo(ride.idx - 1); return; }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); if (!e.repeat) rideTo(ride.idx + 1); return; }
+    if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) openDialog(CAR_ZONES[ride.idx]); return; }
+    if (e.code === 'KeyG') { getOff(); return; }
+  }
+  if (!started) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); begin(); } return; }
+  if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') && !paused && (active || onScooter)) { e.preventDefault(); if (!e.repeat) interact(); return; }
+  if (MAP[e.code]) { keys[MAP[e.code]] = true; if (!paused) e.preventDefault(); }
+});
+addEventListener('keyup', (e) => { if (MAP[e.code]) keys[MAP[e.code]] = false; });
+addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
+document.querySelectorAll('#pad button').forEach((b) => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); if (ride && !openZone && (k === 'left' || k === 'right')) { rideTo(ride.idx + (k === 'right' ? 1 : -1)); b.classList.add('hold'); return; } keys[k] = true; b.classList.add('hold'); try { b.setPointerCapture(e.pointerId); } catch (x) {} };
+  const off = () => { keys[k] = false; b.classList.remove('hold'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+/* =====================================================================
+   8b. LIFE: ring road with traffic, the scooter, and the animals
+   ===================================================================== */
+const distVol = (x, y) => Math.max(0, Math.min(1, 1 - Math.hypot(P.x - x, P.y - y) / 800));
+
+function drawRoad() {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  const path = () => { ctx.beginPath(); ROAD.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); };
+  path(); ctx.lineWidth = 80; ctx.strokeStyle = '#bdb59f'; ctx.stroke();
+  path(); ctx.lineWidth = 70; ctx.strokeStyle = '#5d616d'; ctx.stroke();
+  path(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffe38a'; ctx.setLineDash([16, 14]); ctx.stroke(); ctx.setLineDash([]);
+}
+
+const TRAFFIC = [
+  { dir: 1, s: 0, color: '#e2603a' }, { dir: 1, s: ROAD.total * 0.5, color: '#2b50d6' },
+  { dir: -1, s: ROAD.total * 0.25, color: '#ffc93c' }, { dir: -1, s: ROAD.total * 0.75, color: '#4caf50' }
+].map(c => Object.assign(c, { speed: 0, max: 85 + Math.random() * 25, honk: 0, x: 0, y: 0, a: 0 }));
+function placeCar(c) {
+  const f = ROAD.at(c.s + 6), r = ROAD.at(c.s - 6), acw = Math.atan2(f.y - r.y, f.x - r.x), q = ROAD.at(c.s), off = c.dir > 0 ? 17 : -17;
+  c.x = q.x - Math.sin(acw) * off; c.y = q.y + Math.cos(acw) * off; c.a = acw + (c.dir > 0 ? 0 : Math.PI);
+}
+TRAFFIC.forEach(placeCar);
+function updateTraffic(dt) {
+  TRAFFIC.forEach((c) => {
+    const hx = Math.cos(c.a), hy = Math.sin(c.a);
+    const ahead = (ox, oy) => { const dx = ox - c.x, dy = oy - c.y; return dx * hx + dy * hy > 0 && dx * hx + dy * hy < 70 + c.speed * 0.6 && Math.abs(-dx * hy + dy * hx) < 34; };
+    let block = false;
+    if (!ride && ahead(P.x, P.y)) { block = true; if (c.honk <= 0) { c.honk = 4; Sfx.honk(distVol(c.x, c.y)); } }
+    TRAFFIC.forEach(o => { if (o !== c && o.dir === c.dir && ahead(o.x, o.y)) block = true; });
+    c.honk -= dt;
+    c.speed += ((block ? 0 : c.max) - c.speed) * Math.min(1, dt * (block ? 6 : 1.5));
+    c.s += c.dir * c.speed * dt; placeCar(c);
+  });
+}
+function drawTraffic() {
+  TRAFFIC.forEach((c) => {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+    ctx.save(); ctx.translate(3, 5); ctx.fillStyle = 'rgba(0,0,0,.2)'; rrPath(-28, -15, 56, 30, 10); ctx.fill(); ctx.restore();
+    [-17, 17].forEach(wx => { rect(wx - 8, -19, 16, 6, 2, '#2d2f38', 2.5); rect(wx - 8, 13, 16, 6, 2, '#2d2f38', 2.5); });
+    rect(-28, -15, 56, 30, 10, c.color, 3.5);
+    rect(-9, -11, 21, 22, 5, '#9fd3ff', 3);
+    circ(26, -8, 3.5, '#fff2a8', 2); circ(26, 8, 3.5, '#fff2a8', 2);
+    if (c.speed < 5) { circ(-27, -8, 3, '#ff5a5a', 1.5); circ(-27, 8, 3, '#ff5a5a', 1.5); }
+    ctx.restore();
+  });
+}
+
+/* ---- scooter ---- */
+function drawScooterAt(x, y, face, lean) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1); ctx.rotate(lean || 0);
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, 2, 30, 7, 0, 0, 7); ctx.fill();
+  rect(-18, -22, 38, 9, 4, PAL.clay, 3);
+  circ(-19, -10, 10, '#2d2f38', 3); circ(21, -10, 10, '#2d2f38', 3); circ(-19, -10, 3.5, '#c9ccd4', 1.5); circ(21, -10, 3.5, '#c9ccd4', 1.5);
+  rect(17, -56, 5, 36, 2, '#4b4f5b', 3); rect(10, -61, 18, 7, 3, '#4b4f5b', 3);
+  ctx.restore();
+}
+function interact() {
+  if (paused || ride) return;
+  if (active) { if (active.id === 'scooter') mount(); else openDialog(active); }
+  else if (onScooter) dismount();
+}
+function mount() { onScooter = true; active = null; Sfx.hop(true); toast('Scooter on! Press E to hop off.'); }
+function dismount() {
+  const f = freeSpot(P.x + P.face * 34, P.y);
+  SCOOTER_ZONE.x = f.x; SCOOTER_ZONE.y = f.y; onScooter = false; Sfx.hop(false);
+}
+
+/* ---- dog: follows you, runs when you run ---- */
+const dog = { x: START.x - 70, y: START.y + 30, face: 1, t: 0, run: false, bark: 6, stuck: 0 };
+function updateDog(dt) {
+  dog.t += dt; dog.bark -= dt;
+  if (ride) { dog.run = false; return; }
+  const dx = P.x - dog.x, dy = P.y - dog.y, d = Math.hypot(dx, dy);
+  if (d > 700) { const f = freeSpot(P.x - 50, P.y + 24); dog.x = f.x; dog.y = f.y; return; }
+  if (d > 95) {
+    const sp = Math.min(300, 130 + (d - 95) * 2.4) * dt, nx = dog.x + dx / d * sp, ny = dog.y + dy / d * sp;
+    let moved = false;
+    if (!blocked(nx, dog.y)) { dog.x = nx; moved = true; }
+    if (!blocked(dog.x, ny)) { dog.y = ny; moved = true; }
+    dog.run = moved; if (Math.abs(dx) > 8) dog.face = dx > 0 ? 1 : -1;
+    dog.stuck = moved ? 0 : dog.stuck + dt;
+    if (dog.stuck > 2) { const f = freeSpot(P.x - 40, P.y + 30); dog.x = f.x; dog.y = f.y; dog.stuck = 0; }
+  } else dog.run = false;
+  if (!dog.run && d < 150 && dog.bark <= 0 && Math.random() < dt * 0.05) { dog.bark = 12; Sfx.woof(distVol(dog.x, dog.y)); }
+}
+function drawDog() {
+  const run = dog.run, bounce = run ? Math.abs(Math.sin(dog.t * 14)) * 4 : 0, lg = run ? Math.sin(dog.t * 16) * 6 : 0;
+  ctx.save(); ctx.translate(dog.x, dog.y); ctx.scale(dog.face, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 3, 24, 6, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(-21, -26 - bounce); ctx.rotate(Math.sin(dog.t * (run ? 18 : 9)) * 0.5 - 0.7); rect(-3, -15, 6, 17, 3, '#b9804a', 3); ctx.restore();
+  rect(-16 + lg, -13, 8, 15, 3, '#c98e56', 3); rect(8 - lg, -13, 8, 15, 3, '#c98e56', 3);
+  rect(-24, -36 - bounce, 42, 25, 12, '#d9a066', 3.5);
+  rect(-12, -22 - bounce, 22, 9, 4, '#fff1d6', 2);
+  circ(21, -40 - bounce, 13, '#d9a066', 3.5);
+  poly([[14, -50 - bounce], [10, -62 - bounce], [21, -53 - bounce]], '#8a5a34', 3);
+  circ(30, -37 - bounce, 4.5, INK, 1); circ(25, -43 - bounce, 2.5, INK, 1);
+  if (run) { rect(26, -34 - bounce, 5, 8, 2, '#ff7a90', 1.5); }
+  ctx.restore();
+}
+
+/* ---- cat: wanders around and sits down now and then ---- */
+const cat = { x: 560, y: 600, tx: 560, ty: 600, state: 'sit', timer: 2, face: 1, t: 0, meow: 6 };
+function updateCat(dt) {
+  cat.t += dt; cat.meow -= dt;
+  if (cat.state === 'walk') {
+    const dx = cat.tx - cat.x, dy = cat.ty - cat.y, d = Math.hypot(dx, dy);
+    if (d < 6) { cat.state = 'sit'; cat.timer = 2 + Math.random() * 5; }
+    else {
+      const sp = 52 * dt, nx = cat.x + dx / d * sp, ny = cat.y + dy / d * sp;
+      if (blocked(nx, ny)) { cat.state = 'sit'; cat.timer = 1; } else { cat.x = nx; cat.y = ny; }
+      if (Math.abs(dx) > 3) cat.face = dx > 0 ? 1 : -1;
+    }
+  } else {
+    cat.timer -= dt;
+    if (cat.timer <= 0) {
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * 6.28, r = 90 + Math.random() * 160, tx = cat.x + Math.cos(a) * r, ty = cat.y + Math.sin(a) * r;
+        if (tx > 120 && tx < 1700 && ty > 120 && ty < 1060 && !blocked(tx, ty)) { cat.tx = tx; cat.ty = ty; cat.state = 'walk'; break; }
+      }
+      cat.timer = 1;
+    }
+  }
+  if (!ride && cat.meow <= 0 && Math.hypot(P.x - cat.x, P.y - cat.y) < 120) { cat.meow = 9; Sfx.meow(distVol(cat.x, cat.y)); }
+}
+function drawCat() {
+  const walk = cat.state === 'walk', lg = walk ? Math.sin(cat.t * 12) * 4 : 0;
+  ctx.save(); ctx.translate(cat.x, cat.y); ctx.scale(cat.face, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 3, 18, 5, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(-14, -14); ctx.rotate(Math.sin(cat.t * 3) * 0.2 - 0.9); rect(-2.5, -20, 5, 22, 2.5, '#8c919c', 3); ctx.restore();
+  if (walk) {
+    rect(-11 + lg, -9, 6, 10, 3, '#9aa0ab', 3); rect(6 - lg, -9, 6, 10, 3, '#9aa0ab', 3);
+    rect(-16, -25, 32, 17, 8, '#9aa0ab', 3.5);
+    circ(16, -26, 10, '#9aa0ab', 3.5);
+    poly([[10, -33], [11, -44], [17, -35]], '#8c919c', 3); poly([[17, -35], [23, -43], [24, -31]], '#8c919c', 3);
+    circ(20, -26, 2, INK, 1); circ(25, -24, 1.8, '#ff9bb3', 1);
+  } else {
+    rect(-11, -26, 24, 26, 12, '#9aa0ab', 3.5); rect(-4, -14, 12, 12, 6, '#f4f1ea', 2);
+    circ(2, -33, 10, '#9aa0ab', 3.5);
+    poly([[-4, -40], [-4, -51], [3, -42]], '#8c919c', 3); poly([[3, -42], [9, -51], [9, -39]], '#8c919c', 3);
+    circ(5, -33, 2, INK, 1); circ(0, -33, 2, INK, 1);
+  }
+  ctx.restore();
+}
+
+/* ---- sparrows near the fountain: peck, then flutter away when you come close ---- */
+const sparrows = [[930, 690], [1085, 680], [1050, 735], [940, 740]].map((p, i) => ({ hx: p[0], hy: p[1], x: p[0], y: p[1], z: 0, state: 'peck', t: Math.random() * 5, c: ['#b08968', '#9aa7c7', '#c9a27a', '#8d99ae'][i % 4], vx: 0 }));
+function updateSparrows(dt) {
+  sparrows.forEach((b) => {
+    b.t += dt;
+    const d = Math.hypot(P.x - b.x, P.y - b.y);
+    if (b.state === 'peck' && d < 95) { b.state = 'fly'; b.vx = (b.x - P.x) / (d || 1) * 120; b.t = 0; Sfx.chirp(distVol(b.x, b.y)); }
+    else if (b.state === 'fly') { b.x += b.vx * dt; b.y -= 30 * dt; b.z += 110 * dt; if (b.z > 260) { b.state = 'gone'; b.t = 0; } }
+    else if (b.state === 'gone' && b.t > 7 && d > 220) { b.x = b.hx; b.y = b.hy; b.z = 0; b.state = 'peck'; b.t = 0; }
+  });
+}
+function drawSparrow(b) {
+  if (b.state === 'gone') return;
+  const fly = b.state === 'fly', pk = !fly && Math.sin(b.t * 9) > 0.4 ? 5 : 0, z = b.z;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(b.x, b.y + 2, 9, 3, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(b.x, b.y - z); ctx.scale(b.vx < 0 ? -1 : 1, 1);
+  if (fly) { const w = Math.sin(b.t * 30) * 9; ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.fillStyle = b.c; ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-8, -20 - w, -16, -10 - w); ctx.lineTo(0, -8); ctx.fill(); ctx.stroke(); }
+  circ(0, -9, 8, b.c, 3);
+  circ(7, -14 + pk, 5.5, b.c, 3);
+  poly([[11, -14 + pk], [17, -12 + pk], [11, -11 + pk]], '#ffb347', 2);
+  circ(8, -15 + pk, 1.2, INK, 1);
+  if (!fly) { ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(-2, 1); ctx.moveTo(3, -2); ctx.lineTo(3, 1); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ---- birds crossing the sky ---- */
+const flyers = Array.from({ length: 5 }, (_, i) => ({ x: BOUNDS.x0 + rnd() * BW, y: BOUNDS.y0 + 80 + rnd() * (BH - 160), vx: (i % 2 ? 1 : -1) * (45 + rnd() * 35), ph: rnd() * 6, c: ['#fff', '#ffe3b3', '#d7e6ff'][i % 3], s: 0.9 + rnd() * 0.5 }));
+function updateFlyers(dt) { flyers.forEach(f => { f.x += f.vx * dt; if (f.vx > 0 && f.x > BOUNDS.x1 + 80) f.x = BOUNDS.x0 - 80; if (f.vx < 0 && f.x < BOUNDS.x0 - 80) f.x = BOUNDS.x1 + 80; }); }
+function drawFlyers() {
+  const t = performance.now() / 1000;
+  flyers.forEach((f) => {
+    const y = f.y + Math.sin(t * 1.5 + f.ph) * 8, w = Math.sin(t * 11 + f.ph) * 9 * f.s;
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(f.x, y + 70, 14 * f.s, 5 * f.s, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(f.x, y); ctx.scale(f.s * (f.vx < 0 ? -1 : 1), f.s);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.fillStyle = f.c;
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.quadraticCurveTo(-12, -14 - w, -26, -6 - w); ctx.quadraticCurveTo(-14, -2, -2, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 3, 10, 6, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.quadraticCurveTo(10, -14 + w, 24, -6 + w); ctx.quadraticCurveTo(12, -2, -2, 3); ctx.fill(); ctx.stroke();
+    poly([[9, 1], [16, 3], [9, 6]], '#ffb347', 2);
+    ctx.restore();
+  });
+}
+
+/* =====================================================================
+   9. UPDATE
+   ===================================================================== */
+function blocked(x, y) {
+  const r = 14;
+  for (const b of SOLID_RECTS) { const cx = Math.max(b.x, Math.min(x, b.x + b.w)), cy = Math.max(b.y, Math.min(y, b.y + b.h)); if ((x - cx) ** 2 + (y - cy) ** 2 < r * r) return true; }
+  for (const c of SOLID_CIRCLES) { if ((x - c.x) ** 2 + (y - c.y) ** 2 < (c.r + r) ** 2) return true; }
+  return false;
+}
+function confetti(n) { for (let i = 0; i < n; i++) particles.push({ s: true, x: Math.random() * vw, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 160, vy: 120 + Math.random() * 240, life: 3 + Math.random() * 2, c: ['#e2603a', '#ffc93c', '#2b50d6', '#4caf50', '#fff'][i % 5], r: 4 + Math.random() * 4 }); }
+function pop(x, y, c) { for (let i = 0; i < 10; i++) { const a = Math.random() * 6.28; particles.push({ x, y: y - 20, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120 - 60, life: .6, c: c, r: 4 }); } }
+
+function update(dt) {
+  P.t += dt;
+  if (!paused && started && !ride) {
+    let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    const len = Math.hypot(dx, dy);
+    P.moving = len > 0;
+    if (len) {
+      dx /= len; dy /= len;
+      const sp = (onScooter ? 400 : 210) * dt;
+      let nx = P.x + dx * sp, ny = P.y + dy * sp;
+      nx = Math.max(BOUNDS.x0 + 80, Math.min(BOUNDS.x1 - 100, nx)); ny = Math.max(BOUNDS.y0 + 100, Math.min(1195, ny));
+      if (!blocked(nx, P.y)) P.x = nx;
+      if (!blocked(P.x, ny)) P.y = ny;
+      if (dx) P.face = dx > 0 ? 1 : -1;
+    }
+  } else P.moving = false;
+  if (P.moving && !ride && started) {
+    stepT -= dt;
+    if (stepT <= 0) { if (onScooter) { Sfx.scoot(); particles.push({ smoke: true, x: P.x - P.face * 16, y: P.y - 4, vx: -P.face * 24, vy: -12, life: 0.8, r: 3, c: '#e9dcc0' }); stepT = 0.15; } else { Sfx.step(); stepT = 0.27; } }
+  }
+  updateTraffic(dt); updateDog(dt); updateCat(dt); updateSparrows(dt); updateFlyers(dt);
+
+  /* the train cruises the loop and only ever stops at the station */
+  const total = TRACK.total, mod = (v) => ((v % total) + total) % total;
+  if (train.state === 'dwell') {
+    train.speed = 0; train.s = STOP_S;
+    if (train.go) { train.timer -= dt; if (train.timer <= 0) { train.state = 'cruise'; train.go = false; train.left = true; train.run = 0; Sfx.whistle(1); } }
+  } else {
+    const dist = mod(STOP_S - train.s);
+    if (train.left && train.run > 500) train.left = false;
+    let target = train.max;
+    if (!train.left && dist < 280) target = Math.max(14, train.max * dist / 280);
+    train.speed += (target - train.speed) * Math.min(1, dt * 3);
+    train.s += train.speed * dt; train.run += train.speed * dt;
+    const nd = mod(STOP_S - train.s);
+    if (!train.left && (nd < 2 || nd > total - 6)) { train.state = 'dwell'; train.go = false; train.speed = 0; train.s = STOP_S; Sfx.whistle(ride ? 1 : 0.5); }
+  }
+  updateCars();
+  if (ride) {
+    const c = CARS[ride.idx + 1].pose, k = Math.min(1, dt * 12);
+    P.x += (c.x - P.x) * k; P.y += (c.y - P.y) * k; P.moving = false; P.face = Math.cos(c.a) >= 0 ? 1 : -1;
+  }
+  train.smoke -= dt;
+  if (train.smoke <= 0 && train.speed > 6) {
+    train.smoke = 0.18; const lc = CARS[0].pose;
+    particles.push({ smoke: true, x: lc.x + Math.cos(lc.a) * 30, y: lc.y + Math.sin(lc.a) * 30 - 4, vx: (Math.random() - .5) * 14, vy: -22, life: 1.3, r: 6, c: '#fff' });
+  }
+
+  /* nearest zone */
+  let best = null, bd = 1e9;
+  if (!ride) for (const z of ZONES) { if (z.id === 'scooter' && onScooter) continue; const d = Math.hypot(P.x - z.x, P.y - z.y); if (d < z.r && d < bd) { best = z; bd = d; } }
+  if (best !== active) {
+    active = best;
+    if (active && !paused) { P.jumpT = 0; }          // little hop when arriving at a door
+  }
+  const lab = ride ? '' : active ? (active.id === 'scooter' ? 'hopOn' : 'enter') : onScooter ? 'hopOff' : '';
+  $('#enter').classList.toggle('show', !!lab && !paused && started);
+  if (lab) { const tx = STR[lang][lab], el = $('#enterLabel'); if (el.textContent !== tx) el.textContent = tx; }
+  if (P.jumpT < 1) P.jumpT = Math.min(1, P.jumpT + dt / 0.45);
+  P.jump = Math.sin(Math.PI * P.jumpT) * 26 * (P.jumpT < 1 ? 1 : 0);
+
+  /* candies: gold coins for the ticket */
+  if (!paused && started && !ride) for (const c of candies) {
+    if (c.got) { c.back -= dt; if (c.back <= 0) c.got = false; continue; }
+    if (Math.hypot(P.x - c.x, P.y - c.y) < 30) { c.got = true; c.back = 40; candy++; pop(c.x, c.y, c.c); Sfx.candy(); updateHud(); }
+  }
+  stRefresh -= dt; if (stRefresh <= 0) { stRefresh = 0.25; refreshStation(); if (ride) rideBar(); }
+
+  /* badges */
+  if (!paused && started && !ride) for (const c of coins) {
+    if (!c.got && Math.hypot(P.x - c.x, P.y - c.y) < 30) {
+      c.got = true; collected++; Sfx.coin(); pop(c.x, c.y, PAL.sun); toast('★ ' + c.s[0] + ' · ' + c.s[2]); updateHud();
+      if (collected === coins.length) setTimeout(() => toast('🧰 ' + STR[lang].toolbox), 2100);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.smoke ? 0 : (p.s ? 60 : 380) * dt; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
+  clouds.forEach(c => { c.x += c.v * dt; if (c.x > BOUNDS.x1 + 200) c.x = BOUNDS.x0 - 200; });
+
+  /* camera */
+  const vwW = vw / zoom, vhW = vh / zoom;
+  const tx = vwW >= BW ? BOUNDS.x0 + (BW - vwW) / 2 : Math.max(BOUNDS.x0, Math.min(BOUNDS.x1 - vwW, P.x - vwW / 2));
+  const ty = vhW >= BH ? BOUNDS.y0 + (BH - vhW) / 2 : Math.max(BOUNDS.y0, Math.min(BOUNDS.y1 - vhW, P.y - vhW / 2));
+  const k = 1 - Math.pow(0.0008, dt);
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+}
+
+/* =====================================================================
+   10. RENDER
+   ===================================================================== */
+function drawGround() {
+  ctx.fillStyle = PAL.grass; ctx.fillRect(BOUNDS.x0, BOUNDS.y0, BW, BH);
+  ctx.fillStyle = PAL.grass2; blobs.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); });
+  ctx.strokeStyle = PAL.tuft; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  tufts.forEach(t => { ctx.beginPath(); ctx.moveTo(t.x - 5, t.y); ctx.lineTo(t.x - 7, t.y - 8); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x, t.y - 11); ctx.moveTo(t.x + 5, t.y); ctx.lineTo(t.x + 7, t.y - 8); ctx.stroke(); });
+  // paths
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(FOUNTAIN.x, FOUNTAIN.y + 6, 140, 94, 0, 0, 7); ctx.fillStyle = PAL.pathEdge; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(FOUNTAIN.x, FOUNTAIN.y + 6, 130, 86, 0, 0, 7); ctx.fillStyle = PAL.path; ctx.fill();
+  [[66, PAL.pathEdge], [54, PAL.path]].forEach(([w, c]) => {
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    PATHS.forEach(pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); });
+  });
+  flowers.forEach(f => { ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.arc(f.x, f.y, 1.3, 0, 7); ctx.fill(); });
+  // glowing rings at every door
+  const pulse = (Math.sin(performance.now() / 350) + 1) / 2;
+  if (!ride) ZONES.forEach(z => {
+    if (z.id === 'scooter' && onScooter) return;
+    ctx.save(); ctx.setLineDash([10, 9]); ctx.lineWidth = 4; ctx.strokeStyle = z === active ? '#fff' : 'rgba(255,255,255,.75)';
+    ctx.lineDashOffset = -performance.now() / 60;
+    ctx.beginPath(); ctx.ellipse(z.x, z.y, 38 + pulse * 5, 22 + pulse * 3, 0, 0, 7); ctx.stroke(); ctx.restore();
+  });
+}
+
+function drawPlayer() {
+  const bob = P.moving && !reduceMotion ? Math.abs(Math.sin(P.t * 11)) * 5 : (reduceMotion ? 0 : Math.sin(P.t * 2.4) * 1.5);
+  const lift = bob + P.jump;
+  // shadow shrinks when the character is in the air
+  const sh = 1 - Math.min(lift, 30) / 60;
+  ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 3, 36 * sh, 10 * sh, 0, 0, 7); ctx.fill();
+  if (!sprite) { circ(P.x, P.y - 40 - lift, 26, '#f1c9a0', 4); return; }
+  if (onScooter && !ride) drawScooterAt(P.x, P.y - (P.moving ? Math.abs(Math.sin(P.t * 18)) * 1.5 : 0), P.face, P.moving ? Math.sin(P.t * 20) * 0.02 : 0);
+  const h = ride ? 86 : 104, w = h * sprite.w / sprite.h;
+  ctx.save(); ctx.translate(P.x, P.y - lift + (ride ? 22 : 0) - (onScooter && !ride ? 12 : 0));
+  const squash = P.moving ? 1 + Math.sin(P.t * 22) * 0.015 : 1;
+  ctx.scale(P.face * squash, 1 / squash);
+  ctx.drawImage(sprite.c, -w / 2, -h + 6, w, h);
+  ctx.restore();
+}
+
+function drawMarkers() {
+  if (ride) return;
+  const t = performance.now() / 1000;
+  ZONES.forEach(z => {
+    if (z.id === 'scooter' && onScooter) return;
+    const near = z === active;
+    if (!near && Math.hypot(P.x - z.x, P.y - z.y) > 360) return;
+    const bounce = Math.abs(Math.sin(t * 5)) * 12, ax = z.x, ay = z.y - 62 - bounce;
+    const done = visited[z.sec];
+    poly([[ax - 15, ay - 14], [ax + 15, ay - 14], [ax, ay + 6]], done ? '#4caf50' : PAL.sun, 4);
+    if (done) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax - 6, ay - 10); ctx.lineTo(ax - 1, ay - 5); ctx.lineTo(ax + 7, ay - 15); ctx.stroke(); }
+  });
+}
+
+function drawCoin(c, t) {
+  const y = c.y + Math.sin(t * 3 + c.t) * 4;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 14, 14, 5, 0, 0, 7); ctx.fill();
+  circ(c.x, y - 4, 17, PAL.sun, 4);
+  text(c.s[1], c.x, y - 3, c.s[1].length > 2 ? 10 : 12, INK);
+}
+
+function drawCandy(c, t) {
+  const y = c.y + Math.sin(t * 3 + c.t) * 3;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 10, 12, 4, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(c.x, y - 6); ctx.rotate(Math.sin(t * 2 + c.t) * 0.25);
+  poly([[-9, 0], [-21, -8], [-21, 8]], '#fff', 3); poly([[9, 0], [21, -8], [21, 8]], '#fff', 3);
+  circ(0, 0, 11, c.c, 3.5);
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 6, 3.6, 5.2); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPlatform() {
+  rect(760, 1094, 880, 26, 6, '#e6dcc3', 3);
+  ctx.strokeStyle = PAL.sun; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(772, 1112); ctx.lineTo(1628, 1112); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawRideGlass() {
+  if (!ride) return;
+  const pz = CARS[ride.idx + 1].pose;
+  ctx.save(); ctx.translate(pz.x, pz.y); ctx.rotate(pz.a);
+  rrPath(-75, -27, 150, 54, 12); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+
+function drawClouds() {
+  clouds.forEach((c) => {
+    const near = Math.hypot(P.x - c.x, P.y - c.y) < 170 * c.s;
+    ctx.globalAlpha = near ? 0.18 : 0.62;
+    ctx.fillStyle = 'rgba(40,60,40,.12)';
+    ctx.beginPath(); ctx.ellipse(c.x + 30, c.y + 60, 90 * c.s, 26 * c.s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    [[0, 0, 40], [38, -14, 34], [76, 0, 38], [34, 10, 36]].forEach(p => { ctx.beginPath(); ctx.arc(c.x + p[0] * c.s, c.y + p[1] * c.s - 40, p[2] * c.s, 0, 7); ctx.fill(); });
+  });
+  ctx.globalAlpha = 1;
+}
+
+const STATIC = [
+  { y: 80, d: drawPond },
+  { y: BUILD.house.y + BUILD.house.h, d: drawHouse },
+  { y: BUILD.workshop.y + BUILD.workshop.h, d: drawWorkshop },
+  { y: 812, d: drawBench },
+  { y: BUILD.station.y + BUILD.station.h, d: drawStation },
+  { y: BUILD.academy.y + BUILD.academy.h, d: drawAcademy },
+  { y: BUILD.mailbox.y + 2, d: drawMailbox },
+  { y: FOUNTAIN.y + 40, d: drawFountain },
+  { y: 714, d: drawSign }
+];
+TREES.forEach(t => STATIC.push({ y: t[1], d: () => drawTree(t[0], t[1], false) }));
+/* trees outside the rail loop frame the map */
+for (let x = BOUNDS.x0 + 30; x < BOUNDS.x1; x += 105) { STATIC.push({ y: -20, d: () => drawTree(x, -20, true) }); STATIC.push({ y: 1350, d: () => drawTree(x + 40, 1350, true) }); }
+for (let y = 60; y < 1230; y += 105) { STATIC.push({ y: y, d: () => drawTree(-60, y, true) }); STATIC.push({ y: y + 30, d: () => drawTree(1862, y + 30, true) }); }
+
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, cv.width, cv.height);
+  const s = dpr * zoom;
+  ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
+  const t = performance.now() / 1000;
+  drawGround(); drawRoad(); drawTraffic(); drawPlatform(); drawTrack(); drawTrain();
+  const list = STATIC.slice();
+  coins.forEach(c => { if (!c.got) list.push({ y: c.y + 10, d: () => drawCoin(c, t) }); });
+  candies.forEach(c => { if (!c.got) list.push({ y: c.y + 8, d: () => drawCandy(c, t) }); });
+  list.push({ y: dog.y, d: drawDog }); list.push({ y: cat.y, d: drawCat });
+  sparrows.forEach(b => list.push({ y: b.y, d: () => drawSparrow(b) }));
+  if (!onScooter) list.push({ y: SCOOTER_ZONE.y + 4, d: () => drawScooterAt(SCOOTER_ZONE.x, SCOOTER_ZONE.y, 1, 0) });
+  list.push({ y: P.y, d: drawPlayer });
+  list.sort((a, b) => a.y - b.y);
+  list.forEach(it => it.d());
+  drawRideGlass();
+  drawFlyers();
+  drawMarkers();
+  drawClouds();
+  particles.forEach(p => { if (!p.smoke) return; ctx.globalAlpha = Math.max(0, p.life / 1.3) * 0.75; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (1.3 - p.life) * 12, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
+  particles.forEach(p => { if (p.s || p.smoke) return; ctx.globalAlpha = Math.max(0, p.life / .6); circ(p.x, p.y, p.r, p.c, 2); ctx.globalAlpha = 1; });
+  drawMini();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  particles.forEach(p => { if (!p.s) return; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r * 1.4, p.r); });
+}
+
+/* ---- minimap: the whole town in the box on the left ---- */
+const mini = $('#mini'), mc = mini.getContext('2d');
+function drawMini() {
+  const cw = mini.width, ch = mini.height, k = Math.min(cw / BW, ch / BH), ox = (cw - BW * k) / 2, oy = (ch - BH * k) / 2;
+  const X = (x) => ox + (x - BOUNDS.x0) * k, Y = (y) => oy + (y - BOUNDS.y0) * k;
+  mc.clearRect(0, 0, cw, ch); mc.fillStyle = PAL.grass; mc.fillRect(0, 0, cw, ch);
+  mc.lineJoin = 'round'; mc.lineCap = 'round';
+  mc.strokeStyle = PAL.path; mc.lineWidth = 6;
+  PATHS.forEach(pts => { mc.beginPath(); pts.forEach((q, i) => i ? mc.lineTo(X(q[0]), Y(q[1])) : mc.moveTo(X(q[0]), Y(q[1]))); mc.stroke(); });
+  mc.strokeStyle = '#7a6a4a'; mc.lineWidth = 4; mc.setLineDash([6, 4]);
+  mc.beginPath(); RAILPTS.forEach((q, i) => i ? mc.lineTo(X(q.x), Y(q.y)) : mc.moveTo(X(q.x), Y(q.y))); mc.closePath(); mc.stroke(); mc.setLineDash([]);
+  mc.fillStyle = PAL.water; mc.beginPath(); mc.ellipse(X(900), Y(205), 150 * k, 58 * k, 0, 0, 7); mc.fill();
+  mc.beginPath(); mc.ellipse(X(FOUNTAIN.x), Y(FOUNTAIN.y), 46 * k, 30 * k, 0, 0, 7); mc.fill();
+  const blk = (b, c, t) => {
+    mc.fillStyle = c; mc.strokeStyle = INK; mc.lineWidth = 2; mc.beginPath(); mc.rect(X(b.x), Y(b.y), b.w * k, b.h * k); mc.fill(); mc.stroke();
+    mc.fillStyle = '#fff'; mc.font = '800 15px Figtree, system-ui, sans-serif'; mc.textAlign = 'center'; mc.textBaseline = 'middle'; mc.fillText(t, X(b.x + b.w / 2), Y(b.y + b.h / 2));
+  };
+  mc.strokeStyle = '#6b6f7a'; mc.lineWidth = 6; mc.beginPath(); ROAD.pts.forEach((q, i) => i ? mc.lineTo(X(q.x), Y(q.y)) : mc.moveTo(X(q.x), Y(q.y))); mc.closePath(); mc.stroke();
+  blk(BUILD.house, PAL.clay, 'A'); blk(BUILD.workshop, '#a9693a', 'S'); blk(BUILD.station, PAL.blue, 'P'); blk(BUILD.academy, '#5b6bd0', 'E');
+  TRAFFIC.forEach(c => { mc.fillStyle = c.color; mc.beginPath(); mc.arc(X(c.x), Y(c.y), 2.5, 0, 7); mc.fill(); });
+  if (!onScooter) { mc.fillStyle = PAL.clay; mc.strokeStyle = INK; mc.lineWidth = 1.5; mc.beginPath(); mc.rect(X(SCOOTER_ZONE.x) - 4, Y(SCOOTER_ZONE.y) - 4, 8, 8); mc.fill(); mc.stroke(); }
+  mc.fillStyle = PAL.blue; mc.strokeStyle = INK; mc.beginPath(); mc.arc(X(BUILD.mailbox.x), Y(BUILD.mailbox.y - 60), 10, 0, 7); mc.fill(); mc.stroke();
+  mc.fillStyle = '#fff'; mc.fillText('C', X(BUILD.mailbox.x), Y(BUILD.mailbox.y - 60) + 1);
+  mc.fillStyle = PAL.sun; coins.forEach(c => { if (!c.got) { mc.beginPath(); mc.arc(X(c.x), Y(c.y), 3, 0, 7); mc.fill(); } });
+  CARS.forEach(c => { mc.fillStyle = c.proj ? c.proj.color : '#3a3f52'; mc.strokeStyle = INK; mc.lineWidth = 2; mc.beginPath(); mc.arc(X(c.pose.x), Y(c.pose.y), 6, 0, 7); mc.fill(); mc.stroke(); });
+  mc.strokeStyle = 'rgba(255,255,255,.85)'; mc.lineWidth = 2; mc.strokeRect(X(cam.x), Y(cam.y), vw / zoom * k, vh / zoom * k);
+  const pulse = (Math.sin(performance.now() / 250) + 1) / 2;
+  mc.fillStyle = 'rgba(226,96,58,.35)'; mc.beginPath(); mc.arc(X(P.x), Y(P.y), 10 + pulse * 6, 0, 7); mc.fill();
+  mc.fillStyle = PAL.clay; mc.strokeStyle = '#fff'; mc.lineWidth = 3; mc.beginPath(); mc.arc(X(P.x), Y(P.y), 6, 0, 7); mc.fill(); mc.stroke();
+}
+
+/* =====================================================================
+   11. LOOP + START
+   ===================================================================== */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!document.hidden) { update(dt); render(); }
+  requestAnimationFrame(frame);
+}
+
+function begin() {
+  if (started) return;
+  started = true;
+  $('#start').classList.add('out'); setTimeout(() => { $('#start').hidden = true; }, 400);
+}
+$('#play').addEventListener('click', begin);
+
+/* deep links: game.html#projects, #skills, #about, #contact */
+const hash = (location.hash || '').slice(1);
+updateCars();
+const target = ZONES.find(z => z.id === hash || z.sec === hash);
+if (target) { const f0 = freeSpot(target.x, target.y); P.x = f0.x; P.y = f0.y; cam.x = P.x - vw / zoom / 2; cam.y = P.y - vh / zoom / 2; begin(); $('#start').hidden = true; }
+updateHud();
+requestAnimationFrame((n) => { last = n; frame(n); });
+})();
+</script>
+</body>
+</html>

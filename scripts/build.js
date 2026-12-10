@@ -34,6 +34,12 @@ function copyRecursiveSync(src, dest) {
 fs.copyFileSync(path.join(rootDir, 'index.html'), path.join(distDir, 'index.html'));
 console.log('✓ Copied index.html');
 
+// Copy the game page
+if (fs.existsSync(path.join(rootDir, 'game.html'))) {
+  fs.copyFileSync(path.join(rootDir, 'game.html'), path.join(distDir, 'game.html'));
+  console.log('✓ Copied game.html');
+}
+
 // Copy assets
 if (fs.existsSync(path.join(rootDir, 'assets'))) {
   copyRecursiveSync(path.join(rootDir, 'assets'), path.join(distDir, 'assets'));
