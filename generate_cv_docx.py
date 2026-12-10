@@ -1,377 +1,333 @@
+"""
+Single source of truth for the CV.
+Generates:  assets/cv/mostafa_karam_saeed_cv.docx  (ATS-friendly, single column)
+            the HTML preview inside index.html (between CV-BODY markers)
+PDF is produced from the DOCX with docx2pdf (needs MS Word):  python generate_cv_docx.py --pdf
+"""
+import html
 import os
+import re
+import sys
+
 import docx
-from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn, nsdecls
-from docx.oxml import parse_xml
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import qn
+from docx.shared import Inches, Pt, RGBColor
 
-def add_hyperlink(paragraph, url, text, color="004B91", underline=True, font_name="Times New Roman", font_size=Pt(9.5)):
-    """Add a clickable hyperlink to a paragraph in docx."""
-    part = paragraph.part
-    r_id = part.relate_to(url, docx.opc.constants.RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DOCX_OUT = os.path.join(ROOT, "assets", "cv", "mostafa_karam_saeed_cv.docx")
+PDF_OUT = os.path.join(ROOT, "assets", "cv", "mostafa_karam_saeed_cv.pdf")
+INDEX = os.path.join(ROOT, "index.html")
 
-    hyperlink = parse_xml(f'<w:hyperlink xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="{r_id}" />')
-    
-    new_run = OxmlElement('w:r')
-    rPr = OxmlElement('w:rPr')
-    
-    if font_name:
-        rFonts = parse_xml(f'<w:rFonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:ascii="{font_name}" w:hAnsi="{font_name}" />')
-        rPr.append(rFonts)
-    if font_size:
-        sz = parse_xml(f'<w:sz xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:val="{int(font_size.pt * 2)}" />')
-        rPr.append(sz)
+FONT = "Calibri"
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+# --------------------------------------------------------------------------
+# CONTENT
+# --------------------------------------------------------------------------
+NAME = "Mostafa Karam Saeed"
+HEADLINE = "Mobile Developer | Flutter & Dart | Android & iOS Applications"
+LOCATION = "Giza, Egypt"
+PHONE = "+20 111 331 2766"
+EMAIL = "mostafakaram345678@gmail.com"
+GITHUB = ("github.com/Mostafakaram55", "https://github.com/Mostafakaram55")
+LINKEDIN = ("linkedin.com/in/mostafa-karam-21abbb244", "https://www.linkedin.com/in/mostafa-karam-21abbb244")
+
+SUMMARY = (
+    "Mobile Developer specializing in Flutter and Dart, with 2+ years of professional experience at MDSoft "
+    "building and maintaining production-ready Android and iOS applications and web dashboards. Experienced in "
+    "Clean Architecture, MVVM, Bloc/Cubit state management, REST API integration, Firebase, and CI/CD. "
+    "Delivered 5 live production projects, including apps published on Google Play and the Apple App Store."
+)
+
+SKILLS = [
+    ("Languages", "Dart, Python, C#, C++, SQL"),
+    ("Mobile Development", "Flutter, Android, iOS, Cross-Platform Development, Mobile Applications, Mobile App Development, UI Implementation, REST APIs, WebSockets, Google Maps SDK, Push Notifications (FCM)"),
+    ("State Management", "Bloc, Cubit, Provider"),
+    ("Architecture & Patterns", "Clean Architecture, MVVM, Repository Pattern, Dependency Injection (GetIt, Injectable)"),
+    ("Backend & Cloud", "Firebase (Authentication, Firestore, Cloud Messaging), API Integration"),
+    ("DevOps & Release", "CI/CD, GitHub Actions, Version Automation, Gradle and Info.plist build configuration, Google Play and App Store deployment"),
+    ("Tools", "Git, GitHub, VS Code, Android Studio, Firebase Console, Postman"),
+    ("Hardware & Networking", "Arduino, networking fundamentals"),
+    ("Soft Skills", "Teamwork, Communication, Interpersonal Skills, Multitasking, Problem Solving, Continuous Learning"),
+]
+
+EXPERIENCE = [
+    ("Flutter Developer", "MDSoft", "Sep 2024 - Present", [
+        "Build and maintain production Flutter apps for Android and iOS, released on Google Play and the Apple App Store.",
+        "Built KORLEN, a full-featured e-commerce app, plus two white-label clones (HTG and Veron) that share one codebase with custom branding and configuration.",
+        "Built Tok Tok Taxi, a delivery and ride-hailing platform made of 3 mobile apps (user, driver, agent) and an admin dashboard, with live location tracking and Bluetooth receipt printing.",
+        "Built Gb Ghadir, an e-commerce app with WhatsApp chat and a custom WebSocket live chat for real-time technical support.",
+        "Built VA Note, a patient management and appointment app using Firebase Firestore, FCM reminders, and MVVM Clean Architecture.",
+        "Built Vitamin, a restaurant ordering app with an admin dashboard, integrated with a third-party delivery service and the QCard payment gateway.",
+        "Configured GitHub Actions CI/CD pipelines for automated APK/AAB builds and deployments.",
+    ]),
+    ("Flutter Intern", "Instant Software Solutions", "2022", [
+        "Implemented Flutter features and UI screens from design specifications.",
+        "Integrated REST APIs and handled loading, error, and empty states.",
+        "Applied Bloc/Cubit state management and Clean Architecture principles.",
+        "Worked with Firebase services and collaborated with the team through Git.",
+        "Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.",
+    ]),
+]
+
+# (title, [(label, url)], [bullets])
+PROJECTS = [
+    ("KORLEN - E-Commerce App (with HTG & Veron clones)", [
+        ("Play Store", "https://play.google.com/store/apps/details?id=com.mdsoft.korlen&hl=en"),
+        ("App Store", "https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505"),
+        ("Admin Dashboard", "https://korlen-test.md-soft.app/"),
+    ], [
+        "Built an online retail app with product catalog, cart, and secure checkout.",
+        "Delivered two white-label clones (HTG and Veron) by reusing the core codebase with custom branding and store configuration.",
+        "Implemented real-time order updates and push notifications with Firebase Cloud Messaging.",
+    ]),
+    ("Tok Tok Taxi - Delivery & Ride-Hailing Platform", [
+        ("User App (Android)", "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user&hl=ar"),
+        ("User App (iOS)", "https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%AA%D9%83%D8%B3%D9%8A/id6749179422"),
+        ("Driver App (Android)", "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers"),
+        ("Driver App (iOS)", "https://apps.apple.com/om/app/id6749203906"),
+        ("Agent App (Android)", "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent"),
+        ("Agent App (iOS)", "https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84/id6749199890"),
+        ("Dashboard", "https://new-toktok-test.md-soft.app/"),
+    ], [
+        "Built a delivery and ride-hailing ecosystem with live trip tracking through Google Maps.",
+        "Developed separate customer, driver, and agent apps plus an admin dashboard to manage operations.",
+        "Implemented Bluetooth receipt printing and internal printing workflows for order fulfillment.",
+    ]),
+    ("Gb Ghadir - E-Commerce App with Live Chat Support", [
+        ("Play Store", "https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&hl=en"),
+    ], [
+        "Built an e-commerce app covering catalog browsing, cart, and checkout.",
+        "Integrated real-time support through WhatsApp chat and a custom in-app live chat built with WebSockets.",
+    ]),
+    ("VA Note - Patient Management & Appointment App", [
+        ("Play Store", "https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic"),
+        ("App Store", "https://apps.apple.com/us/app/va-note/id6759074915"),
+        ("Dashboard", "https://www.va-note.com/clinic/"),
+    ], [
+        "Built a clinic app for organized scheduling and visit tracking.",
+        "Stored patient information, health details, and per-visit doctor notes in Firebase Firestore.",
+        "Sent FCM push notifications to remind patients of upcoming appointments.",
+        "Managed state with Bloc/Cubit under MVVM and Clean Architecture.",
+    ]),
+    ("Vitamin - Restaurant Order Management App", [
+        ("Play Store", "https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&pcampaignid=web_share"),
+        ("App Store", "https://apps.apple.com/us/app/vitamin/id6802745158?l=ar"),
+        ("Admin Dashboard", "https://vitamin.md-iraqsoft.com/"),
+    ], [
+        "Built the customer app for browsing the menu and placing orders.",
+        "Built the admin dashboard to manage orders, categories, products, and sub-products.",
+        "Integrated a third-party delivery service (Speedo) to hand off confirmed orders.",
+        "Integrated the QCard payment gateway for in-app payments.",
+    ]),
+]
+
+EDUCATION = [("Bachelor of Science in Computer Science", "Tiba Academy for Science and Technology", "2023")]
+
+CERTIFICATIONS = [
+    ("Flutter, Advanced Flutter, and Networks (30 hours each)", "MASA for Training & Consulting", "Jul 2022 - Sep 2022"),
+    ("Arduino (Project Maker), grade: Excellent", "4G Academy", "Feb 2021"),
+    ("Python & AI with Android Mobile Application", "TSA - Progress and Knowledge for Educational Services", "Oct 2020 - Nov 2020"),
+]
+
+
+# --------------------------------------------------------------------------
+# DOCX
+# --------------------------------------------------------------------------
+def style_run(run, size=10.5, bold=False, italic=False, color=None):
+    run.font.name = FONT
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    run.font.size = Pt(size)
+    run.bold = bold
+    run.italic = italic
     if color:
-        c = parse_xml(f'<w:color xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:val="{color}" />')
-        rPr.append(c)
-    if underline:
-        u = parse_xml('<w:u xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:val="single" />')
-        rPr.append(u)
-        
-    new_run.append(rPr)
-    new_run_text = parse_xml(f'<w:t xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xml:space="preserve">{text}</w:t>')
-    new_run.append(new_run_text)
-    hyperlink.append(new_run)
-    paragraph._p.append(hyperlink)
-    return hyperlink
+        run.font.color.rgb = RGBColor(*color)
 
-def add_section_header(doc, title):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(8)
-    p.paragraph_format.space_after = Pt(3)
-    p.paragraph_format.keep_with_next = True
-    
-    # Add bottom border
-    pPr = p._p.get_or_add_pPr()
-    pBdr = parse_xml('<w:pBdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:bottom w:val="single" w:sz="6" w:space="2" w:color="333333"/></w:pBdr>')
-    pPr.append(pBdr)
-    
-    run = p.add_run(title)
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(11)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    return p
 
-def add_entry_header(doc, title_company, date_str):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(4)
-    p.paragraph_format.space_after = Pt(2)
-    p.paragraph_format.keep_with_next = True
-    
-    # Setup tab stop on right side (width is ~7.5 inches with 0.5 in margins)
-    pPr = p._p.get_or_add_pPr()
-    tabs = parse_xml('<w:tabs xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:tab w:val="right" w:pos="10800"/></w:tabs>')
-    pPr.append(tabs)
-    
-    r1 = p.add_run(title_company)
-    r1.font.name = "Times New Roman"
-    r1.font.size = Pt(10)
-    r1.bold = True
-    
-    r_tab = p.add_run('\t')
-    r_tab.font.name = "Times New Roman"
-    
-    r2 = p.add_run(date_str)
-    r2.font.name = "Times New Roman"
-    r2.font.size = Pt(9.5)
-    r2.font.italic = True
-    r2.font.color.rgb = RGBColor(80, 80, 80)
-    return p
-
-def add_bullet(doc, text):
-    p = doc.add_paragraph(style='List Bullet')
-    p.paragraph_format.space_before = Pt(1)
-    p.paragraph_format.space_after = Pt(1.5)
-    p.paragraph_format.left_indent = Inches(0.25)
-    
-    run = p.add_run(text)
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(9.5)
-    run.font.color.rgb = RGBColor(30, 30, 30)
-    return p
-
-def create_cv_docx(output_path):
-    doc = docx.Document()
-    
-    # Page setup: Margins
-    for section in doc.sections:
-        section.top_margin = Inches(0.5)
-        section.bottom_margin = Inches(0.5)
-        section.left_margin = Inches(0.5)
-        section.right_margin = Inches(0.5)
-        section.header_distance = Inches(0.3)
-        section.footer_distance = Inches(0.3)
-        
-    # --- HEADER ---
-    p_name = doc.add_paragraph()
-    p_name.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_name.paragraph_format.space_before = Pt(0)
-    p_name.paragraph_format.space_after = Pt(2)
-    r_name = p_name.add_run("Mostafa Karam Saeed")
-    r_name.font.name = "Times New Roman"
-    r_name.font.size = Pt(18)
-    r_name.bold = True
-    
-    p_sub = doc.add_paragraph()
-    p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sub.paragraph_format.space_before = Pt(0)
-    p_sub.paragraph_format.space_after = Pt(2)
-    r_sub = p_sub.add_run("Flutter Developer · Mobile & Dashboard Applications · Clean Architecture")
-    r_sub.font.name = "Times New Roman"
-    r_sub.font.size = Pt(10)
-    
-    p_contact = doc.add_paragraph()
-    p_contact.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_contact.paragraph_format.space_before = Pt(0)
-    p_contact.paragraph_format.space_after = Pt(4)
-    
-    r_c1 = p_contact.add_run("Awsim, Giza, Egypt · +20 111 331 2766 · ")
-    r_c1.font.name = "Times New Roman"
-    r_c1.font.size = Pt(9.5)
-    
-    add_hyperlink(p_contact, "https://github.com/Mostafakaram55", "GitHub", color="004B91", font_name="Times New Roman", font_size=Pt(9.5))
-    
-    r_c2 = p_contact.add_run(" · ")
-    r_c2.font.name = "Times New Roman"
-    r_c2.font.size = Pt(9.5)
-    
-    add_hyperlink(p_contact, "https://www.linkedin.com/in/mostafa-karam-21abbb244", "LinkedIn", color="004B91", font_name="Times New Roman", font_size=Pt(9.5))
-    
-    r_c3 = p_contact.add_run(" · ")
-    r_c3.font.name = "Times New Roman"
-    r_c3.font.size = Pt(9.5)
-    
-    add_hyperlink(p_contact, "mailto:mostafakaram345678@gmail.com", "mostafakaram345678@gmail.com", color="004B91", font_name="Times New Roman", font_size=Pt(9.5))
-
-    # --- SUMMARY ---
-    add_section_header(doc, "SUMMARY")
-    p_sum = doc.add_paragraph()
-    p_sum.paragraph_format.space_before = Pt(2)
-    p_sum.paragraph_format.space_after = Pt(4)
-    r_sum = p_sum.add_run(
-        "Flutter Developer with 2 years of professional experience at MDSoft, developing and maintaining production-ready mobile and dashboard applications. "
-        "Experienced in building scalable Flutter applications using Dart, Clean Architecture, Bloc/Cubit, REST APIs, Firebase, and modern development practices. "
-        "Contributed to 5 live production projects, including mobile applications published on Google Play and the Apple App Store, along with web-based dashboards. "
-        "Also familiar with AI Automation and integrating automation concepts into modern software development workflows."
+def add_link(par, url, text, size=10.5):
+    r_id = par.part.relate_to(url, docx.opc.constants.RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    link = parse_xml(f'<w:hyperlink {W} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="{r_id}"/>')
+    run = parse_xml(
+        f'<w:r {W}><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/><w:color w:val="1F4E9E"/>'
+        f'<w:sz w:val="{int(size * 2)}"/><w:u w:val="single"/></w:rPr>'
+        f'<w:t xml:space="preserve">{html.escape(text)}</w:t></w:r>'
     )
-    r_sum.font.name = "Times New Roman"
-    r_sum.font.size = Pt(9.5)
+    link.append(run)
+    par._p.append(link)
 
-    # --- EXPERIENCE ---
-    add_section_header(doc, "EXPERIENCE")
-    
-    # 1. MDSoft
-    add_entry_header(doc, "Flutter Developer · MDSoft", "2024 – Present")
-    add_bullet(doc, "Developed and maintained multiple production-grade Flutter mobile applications published on Google Play and the Apple App Store.")
-    add_bullet(doc, "Built and deployed KORLEN, a full-featured e-commerce app, along with 2 white-label clones: HTG and Veron, sharing a common codebase with customised branding and configuration.")
-    add_bullet(doc, "Developed Tok Tok Taxi, a complete delivery and ride-hailing platform with live location tracking, an admin dashboard, and separate user, driver, and agent applications, including Bluetooth receipt printing and internal printing support.")
-    add_bullet(doc, "Developed Gb Ghadir, a full-featured e-commerce app integrated with WhatsApp chat and a custom WebSocket-based live chat for real-time technical support.")
-    add_bullet(doc, "Developed VA Note, a patient management and appointment scheduling app with Firebase Firestore, FCM reminders, and MVVM Clean Architecture.")
-    add_bullet(doc, "Developed Vitamin, a restaurant order management app with a customer ordering app and an admin dashboard for managing orders, categories, and sub-products, integrated with a third-party delivery service and the QCard payment gateway.")
-    add_bullet(doc, "Configured CI/CD pipelines using GitHub Actions for automated APK/AAB builds and deployments.")
 
-    # 2. Orange Digital Center
-    add_entry_header(doc, "Flutter Intern · Orange Digital Center", "2022 · 3 months")
-    add_bullet(doc, "Completed intensive hands-on Flutter and Dart training covering widgets, navigation, and responsive UI design.")
-    add_bullet(doc, "Built mobile app screens with reusable widgets and clean, maintainable project structure.")
-    add_bullet(doc, "Consumed REST APIs and managed app state using Bloc/Cubit.")
-    add_bullet(doc, "Practised Git-based workflows and delivered a practical Flutter project at the end of the program.")
+def para(doc, before=0, after=0, align=None, keep=False):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = 1.08
+    if align:
+        p.alignment = align
+    if keep:
+        p.paragraph_format.keep_with_next = True
+    return p
 
-    # 3. Instant Software Solutions
-    add_entry_header(doc, "Flutter Intern · Instant Software Solutions", "2022 · 3 months")
-    add_bullet(doc, "Developed Flutter application features and UI screens from design specifications.")
-    add_bullet(doc, "Integrated REST APIs and handled loading, error, and empty states across screens.")
-    add_bullet(doc, "Applied Bloc/Cubit state management and organised code with Clean Architecture principles.")
-    add_bullet(doc, "Worked with Firebase services and collaborated with the team using Git.")
-    add_bullet(doc, "Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.")
 
-    # 4. MASA for Training & Consulting
-    add_entry_header(doc, "Training Courses · MASA for Training & Consulting", "Jul – Sep 2022")
-    add_bullet(doc, "Flutter — practical course, 16 Jul – 1 Sep 2022, 30 practical training hours (certificate of completion).")
-    add_bullet(doc, "Advanced Flutter — practical course, 21 Aug – 18 Sep 2022, 30 practical training hours (certificate of completion).")
-    add_bullet(doc, "Networks — practical course, 16 Jul – 1 Sep 2022, 30 practical training hours (certificate of completion).")
+def section(doc, title):
+    p = para(doc, before=9, after=3, keep=True)
+    p._p.get_or_add_pPr().append(parse_xml(
+        f'<w:pBdr {W}><w:bottom w:val="single" w:sz="6" w:space="1" w:color="333333"/></w:pBdr>'))
+    style_run(p.add_run(title), size=11.5, bold=True)
 
-    # 5. 4G Academy
-    add_entry_header(doc, "Arduino Course (Project Maker) · 4G Academy", "Feb 2021")
-    add_bullet(doc, "Completed a hands-on Arduino course on building electronics and microcontroller projects; certificate issued 25 Feb 2021 with grade Excellent.")
 
-    # 6. TSA
-    add_entry_header(doc, "Python & AI with Android Mobile Application · TSA", "Oct – Nov 2020")
-    add_bullet(doc, "Completed an online course held in Cairo (1 Oct – 15 Nov 2020) by Progress and Knowledge for Educational Services (TSA); certificate issued 20 Nov 2020.")
+def entry(doc, left_bold, left_rest, right):
+    p = para(doc, before=5, after=1.5, keep=True)
+    p._p.get_or_add_pPr().append(parse_xml(f'<w:tabs {W}><w:tab w:val="right" w:pos="10800"/></w:tabs>'))
+    style_run(p.add_run(left_bold), bold=True)
+    if left_rest:
+        style_run(p.add_run(" | " + left_rest))
+    style_run(p.add_run("\t"))
+    style_run(p.add_run(right), size=10, italic=True, color=(70, 70, 70))
 
-    # --- PROJECTS ---
-    add_section_header(doc, "PROJECTS")
-    
-    # 1. KORLEN
-    p_k = doc.add_paragraph()
-    p_k.paragraph_format.space_before = Pt(4)
-    p_k.paragraph_format.space_after = Pt(1)
-    p_k.paragraph_format.keep_with_next = True
-    r_k = p_k.add_run("KORLEN — E-Commerce App (with HTG & Veron clones)")
-    r_k.font.name = "Times New Roman"
-    r_k.font.size = Pt(10)
-    r_k.bold = True
-    
-    p_k_links = doc.add_paragraph()
-    p_k_links.paragraph_format.space_before = Pt(0)
-    p_k_links.paragraph_format.space_after = Pt(2)
-    p_k_links.paragraph_format.keep_with_next = True
-    add_hyperlink(p_k_links, "https://play.google.com/store/apps/details?id=com.mdsoft.korlen&hl=en", "Play Store")
-    r_sep = p_k_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_k_links, "https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505", "App Store")
-    r_sep = p_k_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_k_links, "https://korlen-test.md-soft.app/", "Admin Dashboard")
-    
-    add_bullet(doc, "Developed a full-featured e-commerce app for online retail, including product catalog, cart, and secure checkout.")
-    add_bullet(doc, "Built 2 white-label clones of the app — HTG and Veron — reusing the core codebase with custom branding and store configuration.")
-    add_bullet(doc, "Implemented real-time order updates and push notifications via Firebase Cloud Messaging.")
 
-    # 2. Tok Tok Taxi
-    p_t = doc.add_paragraph()
-    p_t.paragraph_format.space_before = Pt(4)
-    p_t.paragraph_format.space_after = Pt(1)
-    p_t.paragraph_format.keep_with_next = True
-    r_t = p_t.add_run("Tok Tok Taxi — Delivery & Ride-Hailing Platform")
-    r_t.font.name = "Times New Roman"
-    r_t.font.size = Pt(10)
-    r_t.bold = True
-    
-    p_t_links = doc.add_paragraph()
-    p_t_links.paragraph_format.space_before = Pt(0)
-    p_t_links.paragraph_format.space_after = Pt(2)
-    p_t_links.paragraph_format.keep_with_next = True
-    add_hyperlink(p_t_links, "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user&hl=ar", "User App")
-    r_sep = p_t_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_t_links, "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers", "Driver App")
-    r_sep = p_t_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_t_links, "https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent", "Agent App")
-    r_sep = p_t_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_t_links, "https://new-toktok-test.md-soft.app/", "Dashboard")
+def bullet(doc, text):
+    p = doc.add_paragraph()
+    p.paragraph_format.left_indent = Inches(0.25)
+    p.paragraph_format.first_line_indent = Inches(-0.18)
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(1.5)
+    p.paragraph_format.line_spacing = 1.08
+    style_run(p.add_run("\u2022  " + text))
 
-    add_bullet(doc, "Built a complete delivery and ride-hailing ecosystem with live trip tracking via Google Maps.")
-    add_bullet(doc, "Developed separate apps for the customer, driver, and agent, plus an admin dashboard to manage operations.")
-    add_bullet(doc, "Implemented Bluetooth-based receipt printing and internal printing workflows for order fulfilment.")
 
-    # 3. Gb Ghadir
-    p_g = doc.add_paragraph()
-    p_g.paragraph_format.space_before = Pt(4)
-    p_g.paragraph_format.space_after = Pt(1)
-    p_g.paragraph_format.keep_with_next = True
-    r_g = p_g.add_run("Gb Ghadir — E-Commerce App with Live Chat Support")
-    r_g.font.name = "Times New Roman"
-    r_g.font.size = Pt(10)
-    r_g.bold = True
-    
-    p_g_links = doc.add_paragraph()
-    p_g_links.paragraph_format.space_before = Pt(0)
-    p_g_links.paragraph_format.space_after = Pt(2)
-    p_g_links.paragraph_format.keep_with_next = True
-    add_hyperlink(p_g_links, "https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&hl=en", "Play Store")
-    
-    add_bullet(doc, "Developed a full e-commerce app covering catalog browsing, cart, and checkout.")
-    add_bullet(doc, "Integrated real-time technical support via a WhatsApp chat integration and a custom in-app live chat built with WebSockets.")
+def build_docx():
+    doc = docx.Document()
+    sec = doc.sections[0]
+    sec.top_margin = sec.bottom_margin = Inches(0.55)
+    sec.left_margin = sec.right_margin = Inches(0.5)
+    st = doc.styles["Normal"]
+    st.font.name = FONT
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    st.font.size = Pt(10.5)
+    doc.core_properties.title = f"{NAME} - CV"
+    doc.core_properties.author = NAME
 
-    # 4. VA Note
-    p_v = doc.add_paragraph()
-    p_v.paragraph_format.space_before = Pt(4)
-    p_v.paragraph_format.space_after = Pt(1)
-    p_v.paragraph_format.keep_with_next = True
-    r_v = p_v.add_run("VA Note — Patient Management & Appointment App")
-    r_v.font.name = "Times New Roman"
-    r_v.font.size = Pt(10)
-    r_v.bold = True
-    
-    p_v_links = doc.add_paragraph()
-    p_v_links.paragraph_format.space_before = Pt(0)
-    p_v_links.paragraph_format.space_after = Pt(2)
-    p_v_links.paragraph_format.keep_with_next = True
-    add_hyperlink(p_v_links, "https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic", "Play Store")
-    r_sep = p_v_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_v_links, "https://www.va-note.com/clinic/", "Dashboard")
-    
-    add_bullet(doc, "Developed a patient management and appointment app for clinics with organised scheduling and visit tracking.")
-    add_bullet(doc, "Stored patient basic info, health details, and per-visit doctor notes in Firebase Firestore.")
-    add_bullet(doc, "Enabled FCM push notifications to remind patients of upcoming appointments.")
-    add_bullet(doc, "Managed app state with Bloc/Cubit under MVVM & Clean Architecture.")
+    p = para(doc, after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
+    style_run(p.add_run(NAME), size=20, bold=True)
+    p = para(doc, after=2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    style_run(p.add_run(HEADLINE), size=11, bold=True, color=(31, 78, 158))
+    p = para(doc, after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
+    style_run(p.add_run(f"{LOCATION} | {PHONE} | "))
+    add_link(p, "mailto:" + EMAIL, EMAIL)
+    p = para(doc, after=2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    add_link(p, GITHUB[1], GITHUB[0])
+    style_run(p.add_run(" | "))
+    add_link(p, LINKEDIN[1], LINKEDIN[0])
 
-    # 5. Vitamin
-    p_m = doc.add_paragraph()
-    p_m.paragraph_format.space_before = Pt(4)
-    p_m.paragraph_format.space_after = Pt(1)
-    p_m.paragraph_format.keep_with_next = True
-    r_m = p_m.add_run("Vitamin — Restaurant Order Management App")
-    r_m.font.name = "Times New Roman"
-    r_m.font.size = Pt(10)
-    r_m.bold = True
-    
-    p_m_links = doc.add_paragraph()
-    p_m_links.paragraph_format.space_before = Pt(0)
-    p_m_links.paragraph_format.space_after = Pt(2)
-    p_m_links.paragraph_format.keep_with_next = True
-    add_hyperlink(p_m_links, "https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&pcampaignid=web_share", "Play Store")
-    r_sep = p_m_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_m_links, "https://apps.apple.com/us/app/vitamin/id6802745158?l=ar", "App Store")
-    r_sep = p_m_links.add_run(" | ")
-    r_sep.font.name = "Times New Roman"
-    r_sep.font.size = Pt(9.5)
-    add_hyperlink(p_m_links, "https://vitamin.md-iraqsoft.com/", "Admin Dashboard")
+    section(doc, "PROFESSIONAL SUMMARY")
+    style_run(para(doc, after=2).add_run(SUMMARY))
 
-    add_bullet(doc, "Built the customer-facing app for browsing the menu and placing restaurant orders.")
-    add_bullet(doc, "Developed the admin dashboard for managing orders, categories, products, and sub-products.")
-    add_bullet(doc, "Integrated with a third-party delivery service (Speedo) to hand off confirmed orders for fulfilment.")
-    add_bullet(doc, "Integrated the QCard payment gateway to support in-app payments.")
+    section(doc, "TECHNICAL SKILLS")
+    for label, val in SKILLS:
+        p = para(doc, after=1)
+        style_run(p.add_run(label + ": "), bold=True)
+        style_run(p.add_run(val))
 
-    # --- SKILLS ---
-    add_section_header(doc, "SKILLS")
-    
-    skills = [
-        ("Programming Languages: ", "Dart, C#, Python, C++"),
-        ("Mobile Development: ", "Flutter, RESTful APIs, WebSockets, Google Maps SDK"),
-        ("Backend & Cloud Services: ", "Firebase (Authentication, Firestore, Cloud Messaging)"),
-        ("State Management: ", "Bloc, Cubit, Provider"),
-        ("Architecture & Design Patterns: ", "Clean Architecture, MVVM, Repository Pattern, Dependency Injection (GetIt, Injectable)"),
-        ("Automation: ", "AI Automation, integrating automation workflows into modern software development"),
-        ("DevOps & Automation: ", "CI/CD Pipelines, GitHub Actions, Version Automation, Build Configuration (Gradle, Info.plist)"),
-        ("Embedded & Networking: ", "Arduino, Networks fundamentals"),
-        ("Development Tools: ", "VS Code, Android Studio, Git, Firebase Console, Postman")
+    section(doc, "PROFESSIONAL EXPERIENCE")
+    for title, company, dates, bullets in EXPERIENCE:
+        entry(doc, title, company, dates)
+        for b in bullets:
+            bullet(doc, b)
+
+    section(doc, "PROJECTS")
+    for title, links, bullets in PROJECTS:
+        p = para(doc, before=5, after=0.5, keep=True)
+        style_run(p.add_run(title), bold=True)
+        p = para(doc, after=1.5, keep=True)
+        for i, (label, url) in enumerate(links):
+            if i:
+                style_run(p.add_run(" | "), size=10)
+            add_link(p, url, label, size=10)
+        for b in bullets:
+            bullet(doc, b)
+
+    section(doc, "EDUCATION")
+    for deg, school, when in EDUCATION:
+        entry(doc, deg, school, when)
+
+    section(doc, "CERTIFICATIONS & TRAINING")
+    for name, issuer, when in CERTIFICATIONS:
+        entry(doc, name, issuer, when)
+
+    os.makedirs(os.path.dirname(DOCX_OUT), exist_ok=True)
+    doc.save(DOCX_OUT)
+    print("DOCX:", DOCX_OUT)
+
+
+# --------------------------------------------------------------------------
+# HTML preview (spliced into index.html)
+# --------------------------------------------------------------------------
+def e(s):
+    return html.escape(s, quote=False)
+
+
+def build_html():
+    def row(left, right, first=False):
+        return (f'<div class="cv-row{" cv-row-first" if first else ""}"><span class="cv-row-title">{left}</span>'
+                f'<span class="cv-row-date">{e(right)}</span></div>')
+
+    def ul(items):
+        return "<ul class=\"cv-list\">" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>"
+
+    out = [
+        '<div class="cv-header">',
+        f"  <h2>{e(NAME)}</h2>",
+        f'  <div class="cv-headline">{e(HEADLINE)}</div>',
+        f'  <div class="cv-contact">{e(LOCATION)} | {e(PHONE)} | <a href="mailto:{EMAIL}">{EMAIL}</a></div>',
+        f'  <div class="cv-contact"><a href="{GITHUB[1]}" target="_blank" rel="noopener">{GITHUB[0]}</a> | '
+        f'<a href="{LINKEDIN[1]}" target="_blank" rel="noopener">{LINKEDIN[0]}</a></div>',
+        "</div>",
+        '<div class="cv-section-h">Professional Summary</div>',
+        f"<p>{e(SUMMARY)}</p>",
+        '<div class="cv-section-h">Technical Skills</div>',
+        '<ul class="cv-list">' + "".join(f"<li><strong>{e(l)}:</strong> {e(v)}</li>" for l, v in SKILLS) + "</ul>",
+        '<div class="cv-section-h">Professional Experience</div>',
     ]
-    
-    for label, val in skills:
-        p_sk = doc.add_paragraph()
-        p_sk.paragraph_format.space_before = Pt(1)
-        p_sk.paragraph_format.space_after = Pt(1)
-        r_l = p_sk.add_run(label)
-        r_l.font.name = "Times New Roman"
-        r_l.font.size = Pt(9.5)
-        r_l.bold = True
-        
-        r_v = p_sk.add_run(val)
-        r_v.font.name = "Times New Roman"
-        r_v.font.size = Pt(9.5)
+    for title, company, dates, bullets in EXPERIENCE:
+        out.append(row(f"{e(title)} | {e(company)}", dates))
+        out.append(ul(bullets))
+    out.append('<div class="cv-section-h">Projects</div>')
+    for title, links, bullets in PROJECTS:
+        out.append(f'<div class="cv-row"><span class="cv-row-title">{e(title)}</span></div>')
+        out.append('<div class="cv-links">' + " | ".join(
+            f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{e(l)}</a>' for l, u in links) + "</div>")
+        out.append(ul(bullets))
+    out.append('<div class="cv-section-h">Education</div>')
+    for deg, school, when in EDUCATION:
+        out.append(row(f"{e(deg)} | {e(school)}", when))
+    out.append('<div class="cv-section-h">Certifications &amp; Training</div>')
+    for name, issuer, when in CERTIFICATIONS:
+        out.append(row(f"{e(name)} | {e(issuer)}", when))
+    return "\n        ".join(out)
 
-    # --- EDUCATION ---
-    add_section_header(doc, "EDUCATION")
-    add_entry_header(doc, "Bachelor's Degree · Tiba Academy for Science and Technology", "Graduated 2023")
 
-    doc.save(output_path)
-    print(f"Generated successfully at: {output_path}")
+def splice_html():
+    with open(INDEX, encoding="utf-8") as f:
+        src = f.read()
+    body = build_html()
+    block = f'<!--CV-BODY-START-->\n        {body}\n        <!--CV-BODY-END-->'
+    if "<!--CV-BODY-START-->" in src:
+        src = re.sub(r"<!--CV-BODY-START-->.*?<!--CV-BODY-END-->", lambda m: block, src, flags=re.S)
+    else:
+        m = re.search(r'(<div class="cv-preview-body">)(.*?)(\n      </div>\n    </div>\n  </div>\n\n  <!-- Back to Top)', src, flags=re.S)
+        assert m, "cv-preview-body not found"
+        src = src[:m.start(2)] + "\n        " + block + src[m.end(2):]
+    with open(INDEX, "w", encoding="utf-8", newline="") as f:
+        f.write(src)
+    print("HTML preview updated")
+
 
 if __name__ == "__main__":
-    out = "d:/mostafa_karam_projects/mostafa-karam-portfolio/assets/cv/mostafa_karam_saeed_cv.docx"
-    create_cv_docx(out)
+    build_docx()
+    splice_html()
+    if "--pdf" in sys.argv:
+        from docx2pdf import convert
+        convert(DOCX_OUT, PDF_OUT)
+        print("PDF:", PDF_OUT)

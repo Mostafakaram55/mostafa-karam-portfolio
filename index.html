@@ -6,14 +6,14 @@
 
   <!-- SEO Title & Meta Tags -->
   <title>Mostafa Karam Saeed — Flutter Developer Portfolio</title>
-  <meta name="description" content="Personal portfolio of Mostafa Karam Saeed, a Flutter Developer with 2 years of experience at MDSoft building scalable mobile apps and dashboards using Clean Architecture, Bloc/Cubit, Firebase, and CI/CD.">
+  <meta name="description" content="Personal portfolio of Mostafa Karam Saeed, a Flutter Developer with 2+ years of experience at MDSoft building scalable mobile apps and dashboards using Clean Architecture, Bloc/Cubit, Firebase, and CI/CD.">
   <meta name="keywords" content="Mostafa Karam Saeed, Flutter Developer, Mobile Developer, Dart, Clean Architecture, Bloc, Cubit, Firebase, MDSoft, Egypt Developer, Android, iOS">
   <meta name="author" content="Mostafa Karam Saeed">
   <link rel="canonical" href="https://mostafa-karam-portfolio-iota.vercel.app/">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/jpeg" href="assets/images/my_image.jpg">
-  <link rel="apple-touch-icon" href="assets/images/my_image.jpg">
+  <link rel="icon" type="image/png" href="assets/images/avatar-64.png">
+  <link rel="apple-touch-icon" href="assets/images/avatar-180.png">
 
   <!-- Open Graph Meta Tags for Social Link Previews (WhatsApp, Telegram, LinkedIn, Facebook) -->
   <meta property="og:site_name" content="Mostafa Karam Portfolio">
@@ -21,8 +21,8 @@
   <meta property="og:title" content="Mostafa Karam Saeed — Flutter Developer Portfolio">
   <meta property="og:description" content="Flutter Developer with 2+ years of experience building scalable mobile apps & dashboards. Published on Google Play & App Store.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/my_image.jpg">
-  <meta property="og:image:secure_url" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/my_image.jpg">
+  <meta property="og:image" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/avatar-og.jpg">
+  <meta property="og:image:secure_url" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/avatar-og.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="Mostafa Karam Saeed">
 
@@ -31,7 +31,7 @@
   <meta name="twitter:url" content="https://mostafa-karam-portfolio-iota.vercel.app/">
   <meta name="twitter:title" content="Mostafa Karam Saeed — Flutter Developer Portfolio">
   <meta name="twitter:description" content="Flutter Developer with 2+ years of experience building scalable mobile apps & dashboards. Published on Google Play & App Store.">
-  <meta name="twitter:image" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/my_image.jpg">
+  <meta name="twitter:image" content="https://mostafa-karam-portfolio-iota.vercel.app/assets/images/avatar-og.jpg">
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -43,43 +43,21 @@
       root.classList.add('js');
       // Always open from the top instead of restoring an old scroll position
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      try {
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce && !sessionStorage.getItem('mk_splash_seen')) root.classList.add('splash-active');
-      } catch (e) {}
     })();
   </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="assets/css/style.css?v=10.2_light">
-  <link rel="stylesheet" href="assets/css/motion.css?v=2.0">
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <link rel="stylesheet" href="assets/css/motion.css?v=3.0">
 </head>
 <body>
 
-  <!-- Splash Screen -->
-  <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-bg"></div>
-    <div class="splash-content">
-      <div class="splash-mark"><span>MK</span><i class="splash-dot"></i></div>
-      <div class="splash-name"><span style="--n:0">M</span><span style="--n:1">o</span><span style="--n:2">s</span><span style="--n:3">t</span><span style="--n:4">a</span><span style="--n:5">f</span><span style="--n:6">a</span><span class="sp"></span><span style="--n:7">K</span><span style="--n:8">a</span><span style="--n:9">r</span><span style="--n:10">a</span><span style="--n:11">m</span><span class="sp"></span><span style="--n:12">S</span><span style="--n:13">a</span><span style="--n:14">e</span><span style="--n:15">e</span><span style="--n:16">d</span></div>
-      <div class="splash-roles">
-        <span style="--r:0">Flutter Developer</span>
-        <span style="--r:1">Clean Architecture</span>
-        <span style="--r:2">Mobile &amp; Dashboards</span>
-      </div>
-      <div class="splash-progress">
-        <div class="splash-bar"><span></span></div>
-        <div class="splash-count">000</div>
-      </div>
-      <div class="splash-skip">Click to skip</div>
-    </div>
-  </div>
-
+  
   <!-- Navigation Bar -->
   <header class="navbar" id="navbar">
     <div class="container">
@@ -99,7 +77,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a href="assets/cv/mostafa_karam_saeed_cv.docx" download="Mostafa_Karam_Saeed_CV.docx" class="btn btn-sm btn-primary" title="Direct Download ATS Resume">
+        <a href="assets/cv/mostafa_karam_saeed_cv.docx" download="Mostafa_Karam_Saeed_CV.docx" class="btn btn-sm btn-primary" title="Download resume (.docx)">
           <i class="fa-solid fa-download"></i> Download CV
         </a>
 
@@ -119,80 +97,56 @@
 
     <!-- Hero Section -->
     <section class="hero-section" id="hero">
-      <div class="hero-glow"></div>
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-badge">
-            <span class="status-dot"></span> Available for New Opportunities
-          </div>
+          <p class="hero-status"><span class="status-dot"></span> Available for new roles</p>
 
-          <h1 class="hero-name">Mostafa Karam <span class="name-accent">Saeed</span></h1>
-          <h2 class="hero-title">Flutter Developer <span class="divider"></span> Mobile & Dashboard Applications</h2>
+          <h1 class="hero-name">Mostafa Karam Saeed</h1>
+          <h2 class="hero-title">Flutter developer for mobile apps and dashboards</h2>
 
           <p class="hero-description">
-            Flutter Developer with 2 years of professional experience at <strong>MDSoft</strong> building & maintaining production-ready mobile apps and web dashboards. Specialized in <strong>Clean Architecture, Bloc/Cubit, Firebase, and CI/CD pipelines</strong>. Contributed to 4 live production app ecosystems on Google Play and Apple App Store.
+            Flutter developer with 2+ years at <strong>MDSoft</strong>, building and maintaining production mobile apps and web dashboards. Works in <strong>Clean Architecture, Bloc/Cubit, Firebase and CI/CD</strong>. 5 live projects on Google Play and the Apple App Store.
           </p>
 
-          <div class="hero-info-pills">
-            <div class="info-pill"><i class="fa-solid fa-location-dot"></i> Awsim, Giza, Egypt</div>
-            <div class="info-pill"><i class="fa-solid fa-phone"></i> +20 111 331 2766</div>
-            <div class="info-pill"><i class="fa-solid fa-envelope"></i> mostafakaram345678@gmail.com</div>
-          </div>
+          <ul class="hero-meta">
+            <li><i class="fa-solid fa-location-dot"></i> Giza, Egypt</li>
+            <li><i class="fa-solid fa-phone"></i> +20 111 331 2766</li>
+            <li><i class="fa-solid fa-envelope"></i> mostafakaram345678@gmail.com</li>
+          </ul>
 
           <div class="hero-cta">
-            <a href="assets/cv/mostafa_karam_saeed_cv.docx" download="Mostafa_Karam_Saeed_CV.docx" class="btn btn-primary">
-              <i class="fa-solid fa-download"></i> Download CV (.docx)
+            <a href="assets/cv/mostafa_karam_saeed_cv.pdf" download="Mostafa_Karam_Saeed_CV.pdf" class="btn btn-primary">
+              <i class="fa-solid fa-download"></i> Download CV
             </a>
-            <a href="assets/cv/mostafa_karam_saeed_cv.pdf" download="Mostafa_Karam_Saeed_CV.pdf" class="btn btn-secondary">
-              <i class="fa-solid fa-file-pdf"></i> Download CV (.pdf)
-            </a>
-            <button onclick="openCvModal()" class="btn btn-outline">
-              <i class="fa-solid fa-eye"></i> View Resume
-            </button>
-            <a href="#contact" class="btn btn-outline">
-              <i class="fa-solid fa-paper-plane"></i> Contact Me
-            </a>
+            <a href="#contact" class="btn btn-outline">Contact me</a>
+            <span class="hero-links">
+              <button onclick="openCvModal()" class="text-link">View resume</button>
+              <a href="assets/cv/mostafa_karam_saeed_cv.docx" download="Mostafa_Karam_Saeed_CV.docx" class="text-link">Word version</a>
+            </span>
           </div>
 
           <div class="social-links">
-            <a href="https://github.com/Mostafakaram55" target="_blank" rel="noopener" class="social-icon" title="GitHub">
-              <i class="fa-brands fa-github"></i>
-            </a>
-            <a href="https://www.linkedin.com/in/mostafa-karam-21abbb244" target="_blank" rel="noopener" class="social-icon" title="LinkedIn">
-              <i class="fa-brands fa-linkedin-in"></i>
-            </a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mostafakaram345678@gmail.com" target="_blank" rel="noopener" class="social-icon" title="Send Email via Gmail">
-              <i class="fa-solid fa-envelope"></i>
-            </a>
-            <a href="https://wa.me/201113312766" target="_blank" rel="noopener" class="social-icon" title="WhatsApp">
-              <i class="fa-brands fa-whatsapp"></i>
-            </a>
+            <a href="https://github.com/Mostafakaram55" target="_blank" rel="noopener" class="social-icon" title="GitHub" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/mostafa-karam-21abbb244" target="_blank" rel="noopener" class="social-icon" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mostafakaram345678@gmail.com" target="_blank" rel="noopener" class="social-icon" title="Email" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+            <a href="https://wa.me/201113312766" target="_blank" rel="noopener" class="social-icon" title="WhatsApp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
           </div>
         </div>
 
-        <!-- Hero Card Frame -->
         <div class="hero-visual">
-          <span class="float-chip chip-a"><i class="fa-solid fa-mobile-screen-button"></i> Flutter & Dart</span>
-          <span class="float-chip chip-b"><i class="fa-solid fa-cubes"></i> Bloc / Cubit</span>
-          <span class="float-chip chip-c"><i class="fa-solid fa-store"></i> Live on Play & App Store</span>
-          <div class="hero-card-frame">
+          <figure class="hero-card-frame">
             <div class="avatar-wrapper">
-              <img src="assets/images/my_image.jpg" alt="Mostafa Karam" class="avatar-img">
+              <img src="assets/images/avatar.webp" alt="Cartoon portrait of Mostafa Karam" class="avatar-img" width="900" height="900" fetchpriority="high">
             </div>
-            <h3 class="card-title">Mostafa Karam</h3>
-            <p class="card-subtitle">Software Engineer at MDSoft</p>
-
+            <figcaption>
+              <span class="card-title">Mostafa Karam</span>
+              <span class="card-subtitle">Flutter developer at MDSoft</span>
+            </figcaption>
             <div class="card-stats">
-              <div class="stat-box">
-                <div class="stat-number">5+</div>
-                <div class="stat-label">Live Apps</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-number">2+</div>
-                <div class="stat-label">Years Exp.</div>
-              </div>
+              <div class="stat-box"><div class="stat-number">5</div><div class="stat-label">Live projects</div></div>
+              <div class="stat-box"><div class="stat-number">2+</div><div class="stat-label">Years at MDSoft</div></div>
             </div>
-          </div>
+          </figure>
         </div>
       </div>
     </section>
@@ -223,21 +177,21 @@
         <span class="section-tag">About Me</span>
         <h2 class="section-title">Clean code that powers <span class="serif-accent">real businesses</span></h2>
         <p class="section-subtitle">
-          Passionate cross-platform engineer dedicated to writing clean, maintainable, and scalable Flutter code that powers real-world production businesses.
+          Flutter code that stays clean and maintainable once a business depends on it
         </p>
 
         <div class="strengths-grid">
           <div class="strength-card">
             <div class="strength-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-            <h3 class="strength-title">Cross-Platform Excellence</h3>
+            <h3 class="strength-title">Cross-platform apps</h3>
             <p class="strength-desc">
-              Building native-performing mobile applications for iOS and Android using Dart and Flutter, seamlessly handling device hardware, Google Maps SDK, and Bluetooth thermal printers.
+              Mobile apps for iOS and Android in Dart and Flutter, including device hardware, the Google Maps SDK and Bluetooth thermal printers.
             </p>
           </div>
 
           <div class="strength-card">
             <div class="strength-icon"><i class="fa-solid fa-sitemap"></i></div>
-            <h3 class="strength-title">Clean Architecture & State</h3>
+            <h3 class="strength-title">Clean Architecture and state</h3>
             <p class="strength-desc">
               Structuring robust codebases around Clean Architecture, MVVM, and Bloc/Cubit state management to ensure long-term testability, modularity, and white-label reusability.
             </p>
@@ -245,7 +199,7 @@
 
           <div class="strength-card">
             <div class="strength-icon"><i class="fa-solid fa-bolt"></i></div>
-            <h3 class="strength-title">Real-Time Ecosystems</h3>
+            <h3 class="strength-title">Real-time features</h3>
             <p class="strength-desc">
               Integrating real-time features like live trip tracking via Google Maps, WebSockets live technical chat, and push notifications through Firebase Cloud Messaging (FCM).
             </p>
@@ -253,9 +207,9 @@
 
           <div class="strength-card">
             <div class="strength-icon"><i class="fa-solid fa-gears"></i></div>
-            <h3 class="strength-title">DevOps & Automation</h3>
+            <h3 class="strength-title">CI/CD and releases</h3>
             <p class="strength-desc">
-              Configuring CI/CD pipelines via GitHub Actions for automated build verification, versioning, and seamless deployment of APK and AAB binaries.
+              GitHub Actions pipelines that verify builds, version them and ship APK and AAB files.
             </p>
           </div>
         </div>
@@ -267,7 +221,7 @@
       <div class="container">
         <span class="section-tag">Work History</span>
         <h2 class="section-title">Professional Experience</h2>
-        <p class="section-subtitle">Professional experience, internships, and specialized technical training.</p>
+        <p class="section-subtitle">Work history, internships and training</p>
 
         <div class="timeline">
           <!-- 1. MDSoft -->
@@ -280,11 +234,11 @@
                   <h3 class="role-title">Flutter Developer</h3>
                   <div class="company-name">MDSoft</div>
                 </div>
-                <span class="period-badge">2024 — Present</span>
+                <span class="period-badge">Sep 2024 — Present</span>
               </div>
 
               <ul class="timeline-bullets">
-                <li>Developed and maintained multiple production-grade Flutter mobile applications published on Google Play and the Apple App Store.</li>
+                <li>Built and maintained production Flutter apps for Android and iOS published on Google Play and the Apple App Store.</li>
                 <li>Built and deployed <strong>KORLEN</strong>, a full-featured e-commerce app, plus 2 white-label clones (HTG and Veron), sharing a common modular codebase with customized branding and store configurations.</li>
                 <li>Developed <strong>Tok Tok Taxi</strong>, a complete delivery and ride-hailing platform with live location tracking, an admin dashboard, and separate customer, driver, and agent applications, featuring internal receipt and Bluetooth printing workflows.</li>
                 <li>Developed <strong>Gb Ghadir</strong>, a full-featured e-commerce app integrated with WhatsApp chat and a custom WebSocket-based live chat for real-time technical support.</li>
@@ -295,34 +249,12 @@
             </div>
           </div>
 
-          <!-- 2. Orange Digital Center -->
+          <!-- 2. Instant Software Solutions -->
           <div class="timeline-item">
             <div class="timeline-dot"></div>
             <div class="timeline-content">
               <div class="timeline-header">
-                <div class="company-logo" style="background: #f97316;">ODC</div>
-                <div>
-                  <h3 class="role-title">Flutter Intern</h3>
-                  <div class="company-name">Orange Digital Center</div>
-                </div>
-                <span class="period-badge">2022 · 3 months</span>
-              </div>
-
-              <ul class="timeline-bullets">
-                <li>Completed intensive hands-on Flutter and Dart training covering widgets, navigation, and responsive UI design.</li>
-                <li>Built mobile app screens with reusable widgets and clean, maintainable project structure.</li>
-                <li>Consumed REST APIs and managed app state using Bloc/Cubit.</li>
-                <li>Practised Git-based workflows and delivered a practical Flutter project at the end of the program.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 3. Instant Software Solutions -->
-          <div class="timeline-item">
-            <div class="timeline-dot"></div>
-            <div class="timeline-content">
-              <div class="timeline-header">
-                <div class="company-logo" style="background: #2563eb;">ISS</div>
+                <div class="company-logo">ISS</div>
                 <div>
                   <h3 class="role-title">Flutter Intern</h3>
                   <div class="company-name">Instant Software Solutions</div>
@@ -333,7 +265,7 @@
               <ul class="timeline-bullets">
                 <li>Developed Flutter application features and UI screens from design specifications.</li>
                 <li>Integrated REST APIs and handled loading, error, and empty states across screens.</li>
-                <li>Applied Bloc/Cubit state management and organised code with Clean Architecture principles.</li>
+                <li>Applied Bloc/Cubit state management and organized code with Clean Architecture principles.</li>
                 <li>Worked with Firebase services and collaborated with the team using Git.</li>
                 <li>Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.</li>
               </ul>
@@ -345,7 +277,7 @@
             <div class="timeline-dot"></div>
             <div class="timeline-content">
               <div class="timeline-header">
-                <div class="company-logo" style="background: #0d9488;">MASA</div>
+                <div class="company-logo">MASA</div>
                 <div>
                   <h3 class="role-title">Training Courses</h3>
                   <div class="company-name">MASA for Training &amp; Consulting</div>
@@ -366,7 +298,7 @@
             <div class="timeline-dot"></div>
             <div class="timeline-content">
               <div class="timeline-header">
-                <div class="company-logo" style="background: #6366f1;">4GA / TSA</div>
+                <div class="company-logo">4G</div>
                 <div>
                   <h3 class="role-title">Applied Electronics &amp; AI Training</h3>
                   <div class="company-name">4G Academy &amp; TSA</div>
@@ -389,220 +321,116 @@
       <div class="container">
         <span class="section-tag">Portfolio</span>
         <h2 class="section-title">Live apps, shipped to <span class="serif-accent">real users</span></h2>
-        <p class="section-subtitle">Click on any project to open the interactive screenshot gallery & store links.</p>
+        <p class="section-subtitle">Open a project to see its screenshots, or go straight to the store</p>
 
         <div class="projects-grid">
 
-          <!-- Project 2: Tok Tok Taxi -->
-          <div class="project-card">
-            <div class="project-banner has-mockup" onclick="openProjectModal('tok_tok_taxi')">
-              <img src="assets/images/toktok-mockup-00.webp" alt="Tok Tok Taxi Preview" loading="lazy" />
-              <div class="project-banner-overlay">
-                <img src="assets/images/tok_tok_taxi_user-icon.png" alt="Tok Tok Taxi Icon" class="project-app-icon" />
-              </div>
-              <span class="view-gallery-badge"><i class="fa-solid fa-images"></i> Screenshots</span>
+          <article class="project-card">
+            <div class="project-media" onclick="openProjectModal('tok_tok_taxi')" role="button" tabindex="0" aria-label="Open Tok Tok Taxi screenshots">
+              <img src="assets/images/toktok-mockup-00.webp" alt="Tok Tok Taxi app screens" loading="lazy" />
             </div>
-
             <div class="project-body">
-              <h3 class="project-title">Tok Tok Taxi — Delivery & Ride Platform</h3>
-              <p class="project-desc">
-                Complete delivery & ride-hailing platform featuring Customer, Driver, and Agent apps with live Google Maps tracking, admin dashboard, and Bluetooth thermal receipt printing.
-              </p>
-
-              <div class="project-tech-tags">
-                <span class="tech-tag">Flutter</span>
-                <span class="tech-tag">Google Maps</span>
-                <span class="tech-tag">Receipt Printing</span>
-                <span class="tech-tag">Bloc/Cubit</span>
-              </div>
-
-              <div class="project-actions">
-                <button onclick="openProjectModal('tok_tok_taxi')" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-circle-info"></i> View Details
-                </button>
-                <a href="https://new-toktok-test.md-soft.app/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-solid fa-gauge"></i> Dashboard
-                </a>
-                <div class="store-grid">
-                  <div class="store-cell">
-                    <span class="store-row-label">User</span>
-                    <a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user" target="_blank" rel="noopener" class="store-icon-btn" title="User app on Google Play" aria-label="User app on Google Play"><i class="fa-brands fa-google-play"></i></a>
-                    <a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%AA%D9%83%D8%B3%D9%8A/id6749179422" target="_blank" rel="noopener" class="store-icon-btn" title="User app on App Store" aria-label="User app on App Store"><i class="fa-brands fa-apple"></i></a>
-                  </div>
-                  <div class="store-cell">
-                    <span class="store-row-label">Driver</span>
-                    <a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers" target="_blank" rel="noopener" class="store-icon-btn" title="Driver app on Google Play" aria-label="Driver app on Google Play"><i class="fa-brands fa-google-play"></i></a>
-                    <a href="https://apps.apple.com/om/app/id6749203906" target="_blank" rel="noopener" class="store-icon-btn" title="Driver app on App Store" aria-label="Driver app on App Store"><i class="fa-brands fa-apple"></i></a>
-                  </div>
-                  <div class="store-cell">
-                    <span class="store-row-label">Agent</span>
-                    <a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent" target="_blank" rel="noopener" class="store-icon-btn" title="Agent app on Google Play" aria-label="Agent app on Google Play"><i class="fa-brands fa-google-play"></i></a>
-                    <a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84/id6749199890" target="_blank" rel="noopener" class="store-icon-btn" title="Agent app on App Store" aria-label="Agent app on App Store"><i class="fa-brands fa-apple"></i></a>
-                  </div>
+              <p class="project-tag">3 apps · Android · iOS · Dashboard</p>
+              <h3 class="project-title">Tok Tok Taxi</h3>
+              <p class="project-kind">Delivery &amp; ride platform</p>
+              <p class="project-desc">Delivery and ride-hailing platform with customer, driver and agent apps, live Google Maps tracking, an admin dashboard and Bluetooth thermal receipt printing.</p>
+              <p class="project-stack">Flutter · Google Maps · Receipt printing · Bloc/Cubit</p>
+              <div class="project-foot">
+                <div class="project-actions">
+                  <button onclick="openProjectModal('tok_tok_taxi')" class="btn btn-sm btn-primary">View details</button>
+            <a href="https://new-toktok-test.md-soft.app/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Dashboard</a>
                 </div>
+                <ul class="store-list">
+              <li><span class="store-label">User</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user" target="_blank" rel="noopener" aria-label="Tok Tok Taxi User on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%AA%D9%83%D8%B3%D9%8A/id6749179422" target="_blank" rel="noopener" aria-label="Tok Tok Taxi User on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+              <li><span class="store-label">Driver</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers" target="_blank" rel="noopener" aria-label="Tok Tok Taxi Driver on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/om/app/id6749203906" target="_blank" rel="noopener" aria-label="Tok Tok Taxi Driver on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+              <li><span class="store-label">Agent</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent" target="_blank" rel="noopener" aria-label="Tok Tok Taxi Agent on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84/id6749199890" target="_blank" rel="noopener" aria-label="Tok Tok Taxi Agent on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+                </ul>
               </div>
             </div>
-          </div>
-
-          <!-- Project 4: VA Note -->
-          <div class="project-card">
-            <div class="project-banner has-mockup" onclick="openProjectModal('vanote')">
-              <img src="assets/images/vanote-mockup-00.webp" alt="VA Note Preview" loading="lazy" />
-              <div class="project-banner-overlay">
-                <img src="assets/images/vanote-icon.png" alt="VA Note Icon" class="project-app-icon" />
-              </div>
-              <span class="view-gallery-badge"><i class="fa-solid fa-images"></i> Screenshots</span>
+          </article>
+          <article class="project-card">
+            <div class="project-media" onclick="openProjectModal('vanote')" role="button" tabindex="0" aria-label="Open VA Note screenshots">
+              <img src="assets/images/vanote-mockup-00.webp" alt="VA Note app screens" loading="lazy" />
             </div>
-
             <div class="project-body">
-              <h3 class="project-title">VA Note — Patient & Clinic Management</h3>
-              <p class="project-desc">
-                Patient management and appointment scheduling app for medical clinics. Features visit history, health notes stored in Firestore, and FCM appointment reminders.
-              </p>
-
-              <div class="project-tech-tags">
-                <span class="tech-tag">Flutter</span>
-                <span class="tech-tag">Firestore</span>
-                <span class="tech-tag">FCM Push</span>
-                <span class="tech-tag">MVVM Clean Arch</span>
-              </div>
-
-              <div class="project-actions">
-                <button onclick="openProjectModal('vanote')" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-circle-info"></i> View Details
-                </button>
-                <a href="https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-brands fa-google-play"></i> Play Store
-                </a>
-                <a href="https://apps.apple.com/us/app/va-note/id6759074915" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-brands fa-apple"></i> App Store
-                </a>
-                <a href="https://www.va-note.com/clinic/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-solid fa-hospital"></i> Dashboard
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Project 1: Korlen -->
-          <div class="project-card">
-            <div class="project-banner has-mockup" onclick="openProjectModal('korlen')">
-              <img src="assets/images/korlen-mockup-00.webp" alt="Korlen Preview" loading="lazy" />
-              <div class="project-banner-overlay">
-                <img src="assets/images/korlen-icon.png" alt="Korlen Icon" class="project-app-icon" />
-              </div>
-              <span class="view-gallery-badge"><i class="fa-solid fa-images"></i> Screenshots</span>
-            </div>
-
-            <div class="project-body">
-              <h3 class="project-title">KORLEN — E-Commerce App</h3>
-              <p class="project-desc">
-                Full-featured e-commerce app with product catalog, cart, and secure checkout, including 2 white-label clones (HTG & Veron) sharing a common core codebase.
-              </p>
-
-              <div class="project-tech-tags">
-                <span class="tech-tag">Flutter</span>
-                <span class="tech-tag">Dart</span>
-                <span class="tech-tag">Firebase</span>
-                <span class="tech-tag">Bloc/Cubit</span>
-                <span class="tech-tag">Clean Arch</span>
-              </div>
-
-              <div class="project-actions">
-                <button onclick="openProjectModal('korlen')" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-circle-info"></i> View Details
-                </button>
-                <a href="https://korlen-test.md-soft.app/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-solid fa-gauge"></i> Dashboard
-                </a>
-                <div class="store-grid store-grid-fit">
-                  <div class="store-cell">
-                    <span class="store-row-label">User &amp; Agent</span>
-                    <a href="https://play.google.com/store/apps/details?id=com.mdsoft.korlen&hl=en" target="_blank" rel="noopener" class="store-icon-btn" title="Google Play" aria-label="KORLEN on Google Play"><i class="fa-brands fa-google-play"></i></a>
-                    <a href="https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505" target="_blank" rel="noopener" class="store-icon-btn" title="App Store" aria-label="KORLEN on App Store"><i class="fa-brands fa-apple"></i></a>
-                  </div>
+              <p class="project-tag">Android · iOS · Dashboard</p>
+              <h3 class="project-title">VA Note</h3>
+              <p class="project-kind">Patient &amp; clinic management</p>
+              <p class="project-desc">Patient management and appointment scheduling for medical clinics. Visit history and health notes in Firestore, with FCM appointment reminders.</p>
+              <p class="project-stack">Flutter · Firestore · FCM · MVVM Clean Architecture</p>
+              <div class="project-foot">
+                <div class="project-actions">
+                  <button onclick="openProjectModal('vanote')" class="btn btn-sm btn-primary">View details</button>
+            <a href="https://www.va-note.com/clinic/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Dashboard</a>
                 </div>
+                <ul class="store-list">
+              <li><span class="store-label">App</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic" target="_blank" rel="noopener" aria-label="VA Note App on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/us/app/va-note/id6759074915" target="_blank" rel="noopener" aria-label="VA Note App on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+                </ul>
               </div>
             </div>
-          </div>
-
-          <!-- Project 3: Gb Ghadir -->
-          <div class="project-card">
-            <div class="project-banner" onclick="openProjectModal('gbghadir')">
-              <img src="assets/images/gbghadir-ss-3.png" alt="Gb Ghadir Preview" loading="lazy" />
-              <div class="project-banner-overlay">
-                <img src="assets/images/gbghadir-icon.png" alt="Gb Ghadir Icon" class="project-app-icon" />
-              </div>
-              <span class="view-gallery-badge"><i class="fa-solid fa-images"></i> Screenshots</span>
+          </article>
+          <article class="project-card">
+            <div class="project-media" onclick="openProjectModal('korlen')" role="button" tabindex="0" aria-label="Open KORLEN screenshots">
+              <img src="assets/images/korlen-mockup-00.webp" alt="KORLEN app screens" loading="lazy" />
             </div>
-
             <div class="project-body">
-              <h3 class="project-title">Gb Ghadir — E-Commerce & Live Chat</h3>
-              <p class="project-desc">
-                Full e-commerce platform with catalog browsing, cart, and real-time technical customer support via WhatsApp and a custom WebSocket-based in-app live chat.
-              </p>
-
-              <div class="project-tech-tags">
-                <span class="tech-tag">Flutter</span>
-                <span class="tech-tag">WebSockets</span>
-                <span class="tech-tag">WhatsApp API</span>
-                <span class="tech-tag">Firebase</span>
-              </div>
-
-              <div class="project-actions">
-                <button onclick="openProjectModal('gbghadir')" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-circle-info"></i> View Details
-                </button>
-                <a href="https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&hl=en" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-brands fa-google-play"></i> Play Store
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Project 5: Vitamin -->
-          <div class="project-card">
-            <div class="project-banner" onclick="openProjectModal('vitamin')">
-              <img src="assets/images/vitamin-ss-3.png" alt="Vitamin Preview" loading="lazy" />
-              <div class="project-banner-overlay">
-                <img src="assets/images/vitamin-icon.png" alt="Vitamin Icon" class="project-app-icon" />
-              </div>
-              <span class="view-gallery-badge"><i class="fa-solid fa-images"></i> Screenshots</span>
-            </div>
-
-            <div class="project-body">
-              <h3 class="project-title">Vitamin — Restaurant Order Management</h3>
-              <p class="project-desc">
-                Restaurant order management platform with a customer ordering app and an admin dashboard. Integrated with Speedo delivery service and QCard payment gateway.
-              </p>
-
-              <div class="project-tech-tags">
-                <span class="tech-tag">Flutter</span>
-                <span class="tech-tag">Dart</span>
-                <span class="tech-tag">REST APIs</span>
-                <span class="tech-tag">Bloc/Cubit</span>
-                <span class="tech-tag">Clean Arch</span>
-              </div>
-
-              <div class="project-actions">
-                <button onclick="openProjectModal('vitamin')" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-circle-info"></i> View Details
-                </button>
-                <a href="https://vitamin.md-iraqsoft.com/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">
-                  <i class="fa-solid fa-gauge"></i> Dashboard
-                </a>
-                <div class="store-grid">
-                  <div class="store-cell">
-                    <span class="store-row-label">User</span>
-                    <a href="https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&pcampaignid=web_share" target="_blank" rel="noopener" class="store-icon-btn" title="User on Google Play" aria-label="User on Google Play"><i class="fa-brands fa-google-play"></i></a>
-                    <a href="https://apps.apple.com/us/app/vitamin/id6802745158?l=ar" target="_blank" rel="noopener" class="store-icon-btn" title="User on App Store" aria-label="User on App Store"><i class="fa-brands fa-apple"></i></a>
-                  </div>
+              <p class="project-tag">Android · iOS · Dashboard</p>
+              <h3 class="project-title">KORLEN</h3>
+              <p class="project-kind">E-commerce app</p>
+              <p class="project-desc">Online store with product catalog, cart and secure checkout. HTG and Veron are white-label clones that share the same core codebase.</p>
+              <p class="project-stack">Flutter · Dart · Firebase · Bloc/Cubit · Clean Architecture</p>
+              <div class="project-foot">
+                <div class="project-actions">
+                  <button onclick="openProjectModal('korlen')" class="btn btn-sm btn-primary">View details</button>
+            <a href="https://korlen-test.md-soft.app/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Dashboard</a>
                 </div>
+                <ul class="store-list">
+              <li><span class="store-label">User &amp; Agent</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.korlen&amp;hl=en" target="_blank" rel="noopener" aria-label="KORLEN User & Agent on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505" target="_blank" rel="noopener" aria-label="KORLEN User & Agent on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+                </ul>
               </div>
             </div>
-          </div>
-
-
+          </article>
+          <article class="project-card">
+            <div class="project-media is-shot" onclick="openProjectModal('gbghadir')" role="button" tabindex="0" aria-label="Open Gb Ghadir screenshots">
+              <img src="assets/images/gbghadir-ss-3.png" alt="Gb Ghadir app screens" loading="lazy" />
+            </div>
+            <div class="project-body">
+              <p class="project-tag">Android</p>
+              <h3 class="project-title">Gb Ghadir</h3>
+              <p class="project-kind">E-commerce with live chat</p>
+              <p class="project-desc">E-commerce app with catalog, cart and checkout, plus technical support through WhatsApp and a custom WebSocket live chat inside the app.</p>
+              <p class="project-stack">Flutter · WebSockets · WhatsApp · Firebase</p>
+              <div class="project-foot">
+                <div class="project-actions">
+                  <button onclick="openProjectModal('gbghadir')" class="btn btn-sm btn-primary">View details</button>
+                </div>
+                <ul class="store-list">
+              <li><span class="store-label">App</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&amp;hl=en" target="_blank" rel="noopener" aria-label="Gb Ghadir App on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a></span></li>
+                </ul>
+              </div>
+            </div>
+          </article>
+          <article class="project-card">
+            <div class="project-media is-shot" onclick="openProjectModal('vitamin')" role="button" tabindex="0" aria-label="Open Vitamin screenshots">
+              <img src="assets/images/vitamin-ss-3.png" alt="Vitamin app screens" loading="lazy" />
+            </div>
+            <div class="project-body">
+              <p class="project-tag">Android · iOS · Dashboard</p>
+              <h3 class="project-title">Vitamin</h3>
+              <p class="project-kind">Restaurant order management</p>
+              <p class="project-desc">Customer ordering app and admin dashboard for restaurants, connected to the Speedo delivery service and the QCard payment gateway.</p>
+              <p class="project-stack">Flutter · Dart · REST APIs · Bloc/Cubit</p>
+              <div class="project-foot">
+                <div class="project-actions">
+                  <button onclick="openProjectModal('vitamin')" class="btn btn-sm btn-primary">View details</button>
+            <a href="https://vitamin.md-iraqsoft.com/" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Dashboard</a>
+                </div>
+                <ul class="store-list">
+              <li><span class="store-label">User</span><span class="store-links"><a href="https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&amp;pcampaignid=web_share" target="_blank" rel="noopener" aria-label="Vitamin User on Google Play"><i class="fa-brands fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/us/app/vitamin/id6802745158?l=ar" target="_blank" rel="noopener" aria-label="Vitamin User on the App Store"><i class="fa-brands fa-apple"></i> App Store</a></span></li>
+                </ul>
+              </div>
+            </div>
+          </article>
 
         </div>
       </div>
@@ -613,7 +441,7 @@
       <div class="container">
         <span class="section-tag">Tech Stack</span>
         <h2 class="section-title">Skills & Capabilities</h2>
-        <p class="section-subtitle">Categorized technologies and tools utilized in daily development workflows.</p>
+        <p class="section-subtitle">Technologies and tools by area</p>
 
         <!-- Category Filters -->
         <div class="skills-filter">
@@ -621,9 +449,7 @@
           <button class="filter-btn" data-category="mobile">Mobile & Languages</button>
           <button class="filter-btn" data-category="architecture">State & Architecture</button>
           <button class="filter-btn" data-category="cloud">Backend & Cloud</button>
-          <button class="filter-btn" data-category="devops">DevOps & Tools</button>
-          <button class="filter-btn" data-category="automation">AI & Automation</button>
-        </div>
+          <button class="filter-btn" data-category="devops">DevOps & Tools</button>        </div>
 
         <div class="skills-grid">
           <!-- Mobile & Languages -->
@@ -765,15 +591,6 @@
               <div class="skill-cat">Version Control</div>
             </div>
           </div>
-
-          <!-- AI & Automation -->
-          <div class="skill-card" data-category="automation">
-            <div class="skill-icon"><i class="fa-solid fa-robot"></i></div>
-            <div>
-              <div class="skill-name">AI Automation</div>
-              <div class="skill-cat">Workflow Integration</div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -783,14 +600,14 @@
       <div class="container">
         <span class="section-tag">Background</span>
         <h2 class="section-title">Education</h2>
-        <p class="section-subtitle">Academic qualifications and foundation.</p>
+        <p class="section-subtitle">Degree and certifications</p>
 
         <div class="edu-card">
           <div class="edu-icon">
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h3 class="edu-degree">Bachelor's Degree</h3>
+            <h3 class="edu-degree">Bachelor of Science in Computer Science</h3>
             <div class="edu-institution">Tiba Academy for Science and Technology</div>
             <div class="edu-year">Graduated 2023</div>
           </div>
@@ -803,7 +620,7 @@
       <div class="container">
         <span class="section-tag">Beyond Coding</span>
         <h2 class="section-title">Personal Interests & Passions</h2>
-        <p class="section-subtitle">What inspires me, keeps me energized, and fuels my creative thinking outside software engineering.</p>
+        <p class="section-subtitle">What I do outside of software</p>
 
         <div class="bento-interests-grid">
           
@@ -907,7 +724,7 @@
       <div class="container">
         <span class="section-tag">Get in Touch</span>
         <h2 class="section-title">Let's build something <span class="serif-accent">together</span></h2>
-        <p class="section-subtitle">Feel free to reach out for career opportunities, freelance projects, or technical collaboration.</p>
+        <p class="section-subtitle">Open to full-time roles, freelance projects and technical collaboration</p>
 
         <div class="contact-grid">
           <div class="contact-info-cards">
@@ -931,7 +748,7 @@
               <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
               <div>
                 <div class="contact-label">Location</div>
-                <div class="contact-val">Awsim, Giza, Egypt</div>
+                <div class="contact-val">Giza, Egypt</div>
               </div>
             </div>
 
@@ -1052,102 +869,45 @@
       </div>
 
       <div class="cv-preview-body">
+        <!--CV-BODY-START-->
         <div class="cv-header">
-          <h2 style="font-size: 1.75rem; font-weight: 800;">Mostafa Karam Saeed</h2>
-          <div style="font-weight: 600; color: var(--accent-cyan);">Flutter Developer | Mobile & Dashboard Applications | Clean Architecture</div>
-          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
-            Awsim, Giza, Egypt | +20 111 331 2766 | mostafakaram345678@gmail.com
-          </div>
-          <div style="font-size: 0.85rem; margin-top: 0.25rem;">
-            <a href="https://github.com/Mostafakaram55" target="_blank" style="color: var(--accent-cyan);">GitHub: Mostafakaram55</a> · 
-            <a href="https://www.linkedin.com/in/mostafa-karam-21abbb244" target="_blank" style="color: var(--accent-cyan);">LinkedIn: mostafa-karam-21abbb244</a>
-          </div>
+          <h2>Mostafa Karam Saeed</h2>
+          <div class="cv-headline">Mobile Developer | Flutter &amp; Dart | Android &amp; iOS Applications</div>
+          <div class="cv-contact">Giza, Egypt | +20 111 331 2766 | <a href="mailto:mostafakaram345678@gmail.com">mostafakaram345678@gmail.com</a></div>
+          <div class="cv-contact"><a href="https://github.com/Mostafakaram55" target="_blank" rel="noopener">github.com/Mostafakaram55</a> | <a href="https://www.linkedin.com/in/mostafa-karam-21abbb244" target="_blank" rel="noopener">linkedin.com/in/mostafa-karam-21abbb244</a></div>
         </div>
-
         <div class="cv-section-h">Professional Summary</div>
-        <p>
-          Flutter Developer with 2 years of professional experience at MDSoft, developing and maintaining production-ready mobile and dashboard applications. Experienced in building scalable Flutter applications using Dart, Clean Architecture, Bloc/Cubit, REST APIs, Firebase, and modern development practices. Contributed to 5 live production projects, including mobile applications published on Google Play and the Apple App Store, along with web-based dashboards. Also familiar with AI Automation and integrating automation concepts into modern software development workflows.
-        </p>
-
+        <p>Mobile Developer specializing in Flutter and Dart, with 2+ years of professional experience at MDSoft building and maintaining production-ready Android and iOS applications and web dashboards. Experienced in Clean Architecture, MVVM, Bloc/Cubit state management, REST API integration, Firebase, and CI/CD. Delivered 5 live production projects, including apps published on Google Play and the Apple App Store.</p>
+        <div class="cv-section-h">Technical Skills</div>
+        <ul class="cv-list"><li><strong>Languages:</strong> Dart, Python, C#, C++, SQL</li><li><strong>Mobile Development:</strong> Flutter, Android, iOS, Cross-Platform Development, Mobile Applications, Mobile App Development, UI Implementation, REST APIs, WebSockets, Google Maps SDK, Push Notifications (FCM)</li><li><strong>State Management:</strong> Bloc, Cubit, Provider</li><li><strong>Architecture &amp; Patterns:</strong> Clean Architecture, MVVM, Repository Pattern, Dependency Injection (GetIt, Injectable)</li><li><strong>Backend &amp; Cloud:</strong> Firebase (Authentication, Firestore, Cloud Messaging), API Integration</li><li><strong>DevOps &amp; Release:</strong> CI/CD, GitHub Actions, Version Automation, Gradle and Info.plist build configuration, Google Play and App Store deployment</li><li><strong>Tools:</strong> Git, GitHub, VS Code, Android Studio, Firebase Console, Postman</li><li><strong>Hardware &amp; Networking:</strong> Arduino, networking fundamentals</li><li><strong>Soft Skills:</strong> Teamwork, Communication, Interpersonal Skills, Multitasking, Problem Solving, Continuous Learning</li></ul>
         <div class="cv-section-h">Professional Experience</div>
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.5rem;">
-          <span>Flutter Developer — MDSoft</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">2024 – Present</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Developed and maintained multiple production-grade Flutter mobile applications published on Google Play and the Apple App Store.</li>
-          <li>Built and deployed KORLEN, a full-featured e-commerce app, along with 2 white-label clones: HTG and Veron, sharing a common codebase with customised branding and configuration.</li>
-          <li>Developed Tok Tok Taxi, a complete delivery and ride-hailing platform with live location tracking, an admin dashboard, and separate user, driver, and agent applications, including Bluetooth receipt printing and internal printing support.</li>
-          <li>Developed Gb Ghadir, a full-featured e-commerce app integrated with WhatsApp chat and a custom WebSocket-based live chat for real-time technical support.</li>
-          <li>Developed VA Note, a patient management and appointment scheduling app with Firebase Firestore, FCM reminders, and MVVM Clean Architecture.</li>
-          <li>Developed Vitamin, a restaurant order management app with a customer ordering app and an admin dashboard for managing orders, categories, and sub-products, integrated with a third-party delivery service and the QCard payment gateway.</li>
-          <li>Configured CI/CD pipelines using GitHub Actions for automated APK/AAB builds and deployments.</li>
-        </ul>
-
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.85rem;">
-          <span>Flutter Intern — Orange Digital Center</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">2022 · 3 months</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Completed intensive hands-on Flutter and Dart training covering widgets, navigation, and responsive UI design.</li>
-          <li>Built mobile app screens with reusable widgets and clean, maintainable project structure.</li>
-          <li>Consumed REST APIs and managed app state using Bloc/Cubit.</li>
-          <li>Practised Git-based workflows and delivered a practical Flutter project at the end of the program.</li>
-        </ul>
-
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.85rem;">
-          <span>Flutter Intern — Instant Software Solutions</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">2022 · 3 months</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Developed Flutter application features and UI screens from design specifications.</li>
-          <li>Integrated REST APIs and handled loading, error, and empty states across screens.</li>
-          <li>Applied Bloc/Cubit state management and organised code with Clean Architecture principles.</li>
-          <li>Worked with Firebase services and collaborated with the team using Git.</li>
-          <li>Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.</li>
-        </ul>
-
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.85rem;">
-          <span>Training Courses — MASA for Training &amp; Consulting</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">Jul – Sep 2022</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Flutter — practical course, 16 Jul – 1 Sep 2022, 30 practical training hours (certificate of completion).</li>
-          <li>Advanced Flutter — practical course, 21 Aug – 18 Sep 2022, 30 practical training hours (certificate of completion).</li>
-          <li>Networks — practical course, 16 Jul – 1 Sep 2022, 30 practical training hours (certificate of completion).</li>
-        </ul>
-
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.85rem;">
-          <span>Arduino Course (Project Maker) — 4G Academy</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">Feb 2021</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Completed a hands-on Arduino course on building electronics and microcontroller projects; certificate issued 25 Feb 2021 with grade Excellent.</li>
-        </ul>
-
-        <div style="font-weight: 700; display: flex; justify-content: space-between; margin-top: 0.85rem;">
-          <span>Python &amp; AI with Android Mobile Application — TSA</span>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">Oct – Nov 2020</span>
-        </div>
-        <ul style="padding-left: 1.25rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li>Completed an online course held in Cairo (1 Oct – 15 Nov 2020) by Progress and Knowledge for Educational Services (TSA); certificate issued 20 Nov 2020.</li>
-        </ul>
-
-        <div class="cv-section-h">Core Skills</div>
-        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
-          <li><strong>Programming Languages:</strong> Dart, C#, Python, C++</li>
-          <li><strong>Mobile Development:</strong> Flutter, RESTful APIs, WebSockets, Google Maps SDK</li>
-          <li><strong>Backend &amp; Cloud Services:</strong> Firebase (Authentication, Firestore, Cloud Messaging)</li>
-          <li><strong>State Management:</strong> Bloc, Cubit, Provider</li>
-          <li><strong>Architecture &amp; Design Patterns:</strong> Clean Architecture, MVVM, Repository Pattern, Dependency Injection (GetIt, Injectable)</li>
-          <li><strong>Automation:</strong> AI Automation, integrating automation workflows into modern software development</li>
-          <li><strong>DevOps &amp; Automation:</strong> CI/CD Pipelines, GitHub Actions, Version Automation, Build Configuration (Gradle, Info.plist)</li>
-          <li><strong>Embedded &amp; Networking:</strong> Arduino, Networks fundamentals</li>
-          <li><strong>Development Tools:</strong> VS Code, Android Studio, Git, Firebase Console, Postman</li>
-        </ul>
-
+        <div class="cv-row"><span class="cv-row-title">Flutter Developer | MDSoft</span><span class="cv-row-date">Sep 2024 - Present</span></div>
+        <ul class="cv-list"><li>Build and maintain production Flutter apps for Android and iOS, released on Google Play and the Apple App Store.</li><li>Built KORLEN, a full-featured e-commerce app, plus two white-label clones (HTG and Veron) that share one codebase with custom branding and configuration.</li><li>Built Tok Tok Taxi, a delivery and ride-hailing platform made of 3 mobile apps (user, driver, agent) and an admin dashboard, with live location tracking and Bluetooth receipt printing.</li><li>Built Gb Ghadir, an e-commerce app with WhatsApp chat and a custom WebSocket live chat for real-time technical support.</li><li>Built VA Note, a patient management and appointment app using Firebase Firestore, FCM reminders, and MVVM Clean Architecture.</li><li>Built Vitamin, a restaurant ordering app with an admin dashboard, integrated with a third-party delivery service and the QCard payment gateway.</li><li>Configured GitHub Actions CI/CD pipelines for automated APK/AAB builds and deployments.</li></ul>
+        <div class="cv-row"><span class="cv-row-title">Flutter Intern | Instant Software Solutions</span><span class="cv-row-date">2022</span></div>
+        <ul class="cv-list"><li>Implemented Flutter features and UI screens from design specifications.</li><li>Integrated REST APIs and handled loading, error, and empty states.</li><li>Applied Bloc/Cubit state management and Clean Architecture principles.</li><li>Worked with Firebase services and collaborated with the team through Git.</li><li>Received a Certificate of Appreciation for completing the 3-month Flutter Developer training.</li></ul>
+        <div class="cv-section-h">Projects</div>
+        <div class="cv-row"><span class="cv-row-title">KORLEN - E-Commerce App (with HTG &amp; Veron clones)</span></div>
+        <div class="cv-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.korlen&amp;hl=en" target="_blank" rel="noopener">Play Store</a> | <a href="https://apps.apple.com/eg/app/%D9%83%D9%88%D8%B1%D9%84%D9%86/id6758906505" target="_blank" rel="noopener">App Store</a> | <a href="https://korlen-test.md-soft.app/" target="_blank" rel="noopener">Admin Dashboard</a></div>
+        <ul class="cv-list"><li>Built an online retail app with product catalog, cart, and secure checkout.</li><li>Delivered two white-label clones (HTG and Veron) by reusing the core codebase with custom branding and store configuration.</li><li>Implemented real-time order updates and push notifications with Firebase Cloud Messaging.</li></ul>
+        <div class="cv-row"><span class="cv-row-title">Tok Tok Taxi - Delivery &amp; Ride-Hailing Platform</span></div>
+        <div class="cv-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_user&amp;hl=ar" target="_blank" rel="noopener">User App (Android)</a> | <a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%AA%D9%83%D8%B3%D9%8A/id6749179422" target="_blank" rel="noopener">User App (iOS)</a> | <a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_drivers" target="_blank" rel="noopener">Driver App (Android)</a> | <a href="https://apps.apple.com/om/app/id6749203906" target="_blank" rel="noopener">Driver App (iOS)</a> | <a href="https://play.google.com/store/apps/details?id=com.mdsoft.tok_tok_taxi_agent" target="_blank" rel="noopener">Agent App (Android)</a> | <a href="https://apps.apple.com/om/app/%D8%AA-%D9%83-%D8%AA-%D9%83-%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84/id6749199890" target="_blank" rel="noopener">Agent App (iOS)</a> | <a href="https://new-toktok-test.md-soft.app/" target="_blank" rel="noopener">Dashboard</a></div>
+        <ul class="cv-list"><li>Built a delivery and ride-hailing ecosystem with live trip tracking through Google Maps.</li><li>Developed separate customer, driver, and agent apps plus an admin dashboard to manage operations.</li><li>Implemented Bluetooth receipt printing and internal printing workflows for order fulfillment.</li></ul>
+        <div class="cv-row"><span class="cv-row-title">Gb Ghadir - E-Commerce App with Live Chat Support</span></div>
+        <div class="cv-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.gbghadir&amp;hl=en" target="_blank" rel="noopener">Play Store</a></div>
+        <ul class="cv-list"><li>Built an e-commerce app covering catalog browsing, cart, and checkout.</li><li>Integrated real-time support through WhatsApp chat and a custom in-app live chat built with WebSockets.</li></ul>
+        <div class="cv-row"><span class="cv-row-title">VA Note - Patient Management &amp; Appointment App</span></div>
+        <div class="cv-links"><a href="https://play.google.com/store/apps/details?id=com.mdsoft.vanotesclinic" target="_blank" rel="noopener">Play Store</a> | <a href="https://apps.apple.com/us/app/va-note/id6759074915" target="_blank" rel="noopener">App Store</a> | <a href="https://www.va-note.com/clinic/" target="_blank" rel="noopener">Dashboard</a></div>
+        <ul class="cv-list"><li>Built a clinic app for organized scheduling and visit tracking.</li><li>Stored patient information, health details, and per-visit doctor notes in Firebase Firestore.</li><li>Sent FCM push notifications to remind patients of upcoming appointments.</li><li>Managed state with Bloc/Cubit under MVVM and Clean Architecture.</li></ul>
+        <div class="cv-row"><span class="cv-row-title">Vitamin - Restaurant Order Management App</span></div>
+        <div class="cv-links"><a href="https://play.google.com/store/apps/details?id=com.mdSoft.vitamin&amp;pcampaignid=web_share" target="_blank" rel="noopener">Play Store</a> | <a href="https://apps.apple.com/us/app/vitamin/id6802745158?l=ar" target="_blank" rel="noopener">App Store</a> | <a href="https://vitamin.md-iraqsoft.com/" target="_blank" rel="noopener">Admin Dashboard</a></div>
+        <ul class="cv-list"><li>Built the customer app for browsing the menu and placing orders.</li><li>Built the admin dashboard to manage orders, categories, products, and sub-products.</li><li>Integrated a third-party delivery service (Speedo) to hand off confirmed orders.</li><li>Integrated the QCard payment gateway for in-app payments.</li></ul>
         <div class="cv-section-h">Education</div>
-        <div><strong>Bachelor's Degree</strong> — Tiba Academy for Science and Technology (Graduated 2023)</div>
+        <div class="cv-row"><span class="cv-row-title">Bachelor of Science in Computer Science | Tiba Academy for Science and Technology</span><span class="cv-row-date">2023</span></div>
+        <div class="cv-section-h">Certifications &amp; Training</div>
+        <div class="cv-row"><span class="cv-row-title">Flutter, Advanced Flutter, and Networks (30 hours each) | MASA for Training &amp; Consulting</span><span class="cv-row-date">Jul 2022 - Sep 2022</span></div>
+        <div class="cv-row"><span class="cv-row-title">Arduino (Project Maker), grade: Excellent | 4G Academy</span><span class="cv-row-date">Feb 2021</span></div>
+        <div class="cv-row"><span class="cv-row-title">Python &amp; AI with Android Mobile Application | TSA - Progress and Knowledge for Educational Services</span><span class="cv-row-date">Oct 2020 - Nov 2020</span></div>
+        <!--CV-BODY-END-->
       </div>
     </div>
   </div>
@@ -1159,8 +919,8 @@
 
   <!-- Scripts -->
   <script src="assets/js/projects-modal.js?v=3.0_fix"></script>
-  <script src="assets/js/cv-modal.js?v=3.0"></script>
-  <script src="assets/js/app.js?v=5.0_light"></script>
-  <script src="assets/js/motion.js?v=2.1"></script>
+  <script src="assets/js/cv-modal.js?v=3.1"></script>
+  <script src="assets/js/app.js?v=6.0"></script>
+  <script src="assets/js/motion.js?v=3.0"></script>
 </body>
 </html>

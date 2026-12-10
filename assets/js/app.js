@@ -1,11 +1,10 @@
 /* 
   Main Application Logic — Mostafa Karam Saeed Portfolio
-  Splash Screen, Navbar Scroll State, Active Navigation, Skills Filtering, Mobile Drawer
+  Navbar Scroll State, Active Navigation, Skills Filtering, Mobile Drawer
 */
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!location.hash) window.scrollTo(0, 0);
-  initSplash();
   initNavbarScroll();
   initMobileNav();
   initSkillsFilter();
@@ -15,55 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initCopyFeedback();
 });
-
-/* Splash Screen */
-function initSplash() {
-  const root = document.documentElement;
-  const splash = document.getElementById('splash');
-  const revealHero = () => root.classList.add('hero-in');
-
-  if (!splash || !root.classList.contains('splash-active')) {
-    if (splash) splash.remove();
-    revealHero();
-    return;
-  }
-
-  const count = splash.querySelector('.splash-count');
-  const bar = splash.querySelector('.splash-bar span');
-  const DURATION = 1800;
-  let start = null;
-  let finished = false;
-
-  function finish() {
-    if (finished) return;
-    finished = true;
-    try { sessionStorage.setItem('mk_splash_seen', '1'); } catch (e) {}
-    splash.classList.add('is-leaving');
-    revealHero();
-    setTimeout(() => {
-      root.classList.remove('splash-active');
-      splash.remove();
-    }, 450);
-  }
-
-  function tick(ts) {
-    if (finished) return;
-    if (start === null) start = ts;
-    const t = Math.min((ts - start) / DURATION, 1);
-    const eased = 1 - Math.pow(1 - t, 3);
-    count.textContent = String(Math.round(eased * 100)).padStart(3, '0');
-    bar.style.transform = `scaleX(${eased})`;
-    if (t < 1) {
-      requestAnimationFrame(tick);
-    } else {
-      setTimeout(finish, 150);
-    }
-  }
-
-  requestAnimationFrame(tick);
-  splash.addEventListener('click', finish);
-  document.addEventListener('keydown', finish, { once: true });
-}
 
 /* Navbar Scroll State */
 function initNavbarScroll() {
@@ -106,6 +56,7 @@ function initSkillsFilter() {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
       const filterCategory = btn.getAttribute('data-category');
 
@@ -113,13 +64,9 @@ function initSkillsFilter() {
         const cardCategory = card.getAttribute('data-category');
         if (filterCategory === 'all' || cardCategory === filterCategory) {
           card.style.display = 'flex';
-          setTimeout(() => {
-            card.style.opacity = '1';
-            card.style.transform = 'scale(1)';
-          }, 10);
+          setTimeout(() => { card.style.opacity = '1'; }, 10);
         } else {
           card.style.opacity = '0';
-          card.style.transform = 'scale(0.95)';
           setTimeout(() => {
             if (card.style.opacity === '0') {
               card.style.display = 'none';
@@ -178,7 +125,7 @@ function initContactForm() {
     // Loading State
     submitBtn.disabled = true;
     btnIcon.className = 'fa-solid fa-circle-notch fa-spin';
-    btnText.innerText = 'Sending to Email...';
+    btnText.innerText = 'Sending';
     statusDiv.className = 'form-status';
     statusDiv.style.display = 'none';
 
@@ -201,7 +148,7 @@ function initContactForm() {
 
       if (response.ok && (data.success === 'true' || data.success === true || data.message)) {
         statusDiv.className = 'form-status success';
-        statusDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> Thank you! Your message has been sent directly to Mostafa\'s email.';
+        statusDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> Message sent. Mostafa will reply by email.';
         statusDiv.style.display = 'flex';
         form.reset();
       } else {
@@ -212,7 +159,7 @@ function initContactForm() {
     } finally {
       submitBtn.disabled = false;
       btnIcon.className = 'fa-solid fa-paper-plane';
-      btnText.innerText = 'Send Message to Email';
+      btnText.innerText = 'Send message';
     }
   });
 }
@@ -281,7 +228,7 @@ function initCopyFeedback() {
         const label = item.querySelector('.contact-label');
         if (label) {
           const originalText = label.innerText;
-          label.innerHTML = '<span style="color: var(--accent-emerald);"><i class="fa-solid fa-check"></i> Copied to Clipboard!</span>';
+          label.innerHTML = '<span style="color: var(--accent-emerald);"><i class="fa-solid fa-check"></i> Copied</span>';
           setTimeout(() => {
             label.innerText = originalText;
           }, 2000);
